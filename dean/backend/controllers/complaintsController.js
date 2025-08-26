@@ -1,0 +1,62 @@
+import pool from "../models/db.js";
+
+// Student: Submit complaint
+export const submitComplaint = async (req, res) => {
+  try {
+    const studentId = req.user.id; // from JWT
+    const { complaintText } = req.body; // frontend sends camelCase
+
+    const [result] = await pool.query(
+      "INSERT INTO complaints (student_id, complaint_text, status) VALUES (?, ?, 'Pending')",
+      [studentId, complaintText]
+    );
+
+    const [rows] = await pool.query("SELECT * FROM complaints WHERE id = ?", [result.insertId]);
+    res.json(rows[0]); // returns complaint_text, status, etc.
+  } catch (err) {
+    console.error("❌ submitComplaint error:", err);
+    res.status(500).json({ message: "Error submitting complaint", error: err.message });
+  }
+};
+
+// Student: Get my complaints
+export const getMyComplaints = async (req, res) => {
+  try {
+    const studentId = req.user.id;
+    const [rows] = await pool.query(
+      "SELECT * FROM complaints WHERE student_id = ? ORDER BY created_at DESC",
+      [studentId]
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching complaints", error: err.message });
+  }
+};
+
+// Admin: Get all complaints
+export const getAllComplaints = async (req, res) => {
+  try {
+    const [rows] = await pool.query("SELECT * FROM complaints ORDER BY created_at DESC");
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching complaints", error: err.message });
+  }
+};
+
+// Admin: Update complaint (status + remarks)
+export const updateComplaint = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, remarks } = req.body;
+
+    await pool.query("UPDATE complaints SET status = ?, remarks = ? WHERE id = ?", [
+      status,
+      remarks,
+      id,
+    ]);
+
+    res.json({ message: "Complaint updated successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Error updating complaint", error: err.message });
+  }
+};

@@ -1,0 +1,100 @@
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import PrivateRoute from "./components/PrivateRoute";
+
+
+// Pages
+import Landing from "./pages/Landing";
+
+// Student pages
+import StudentLogin from "./pages/student/StudentLogin";
+import ForgotPassword from "./pages/student/ForgotPassword";
+import Home from "./pages/student/Home";
+import ChatWithDean from "./pages/student/ChatWithDean";
+import Appointments from "./pages/student/Appointments";
+import Complaints from "./pages/student/Complaints";
+
+// Admin pages
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ManageAppointments from "./pages/admin/ManageAppointments";
+import ManageComplaints from "./pages/admin/ManageComplaints";
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/student/login" element={<StudentLogin />} />
+          <Route path="/student/forgot-password" element={<ForgotPassword />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+
+          {/* Student Protected Routes */}
+          <Route
+            path="/student/home"
+            element={
+              <PrivateRoute role="student">
+                <Home />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/chat"
+            element={
+              <PrivateRoute role="student">
+                <ChatWithDean />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/appointments"
+            element={
+              <PrivateRoute role="student">
+                <Appointments />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/complaints"
+            element={
+              <PrivateRoute role="student">
+                <Complaints />
+              </PrivateRoute>
+            }
+          />
+
+          {/* Admin Protected Routes */}
+          <Route
+            path="/admin/dashboard"
+            element={
+              <PrivateRoute role="admin">
+                <AdminDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-appointments"
+            element={
+              <PrivateRoute role="admin">
+                <ManageAppointments />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-complaints"
+            element={
+              <PrivateRoute role="admin">
+                <ManageComplaints />
+              </PrivateRoute>
+            }
+          />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;
