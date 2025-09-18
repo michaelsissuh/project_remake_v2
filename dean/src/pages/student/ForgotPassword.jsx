@@ -23,9 +23,9 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-900">
-      <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center text-indigo-400 mb-6">
+    <div className="flex justify-center items-center min-h-screen bg-red-400">
+      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h2 className="text-2xl font-bold text-center text-black mb-6">
           Forgot Password
         </h2>
         {!success ? (
