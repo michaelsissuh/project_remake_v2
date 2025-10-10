@@ -1,3 +1,29 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* When the left sidebar expands on hover we push the page content to the right so it doesn't get covered.
+	 - collapsed sidebar width: 3rem (w-12)
+	 - expanded sidebar width: 14rem (w-56)
+*/
+.page-main,
+.page-footer {
+	padding-left: 3rem; /* match collapsed w-12 */
+	transition: padding-left 180ms ease;
+}
+
+/* when the sidebar (sibling) is hovered or focused-within, increase left padding */
+.sidebar:hover ~ .page-main,
+.sidebar:focus-within ~ .page-main,
+.sidebar:hover ~ .page-footer,
+.sidebar:focus-within ~ .page-footer {
+	padding-left: 14rem; /* match expanded w-56 */
+}
+
+/* small safety: if user reduces motion prefer no transition */
+@media (prefers-reduced-motion: reduce) {
+	.page-main,
+	.page-footer {
+		transition: none;
+	}
+}

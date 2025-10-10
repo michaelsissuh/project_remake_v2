@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { ClipboardList, AlertTriangle, LogOut } from "lucide-react";
+import Sidebar from "../../components/Sidebar";
 
 const AdminDashboard = () => {
   const { user, logout } = useContext(AuthContext);
@@ -13,9 +14,11 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+      <Sidebar role="admin" />
+
       {/* Header */}
-      <header className="bg-gray-800 shadow-md p-4 flex justify-between items-center">
+      <header className="bg-gray-800 shadow-md p-4 flex justify-between items-center z-20">
         <h1 className="text-xl font-bold text-indigo-400">Admin Dashboard</h1>
         <div className="flex items-center gap-4">
           {user && (
@@ -35,8 +38,8 @@ const AdminDashboard = () => {
         </div>
       </header>
 
-      {/* Main */}
-      <main className="flex-1 flex flex-col items-center justify-center p-6">
+  {/* Main */}
+  <main className="page-main flex-1 flex flex-col items-center justify-center p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
           {/* Manage Appointments */}
           <Link

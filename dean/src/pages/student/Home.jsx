@@ -2,15 +2,19 @@ import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { MessageCircle, Calendar, AlertCircle, LogOut } from "lucide-react";
+import Sidebar from "../../components/Sidebar";
 
 const Home = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
+    // make the top-level relative so the absolute sidebar can position without overlapping the header
+    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+      <Sidebar role="student" />
+
       {/* Header */}
-      <header className="bg-gray-800 shadow-md p-4 flex justify-between items-center">
+      <header className="bg-gray-800 shadow-md p-4 flex justify-between items-center z-20">
         <h1 className="text-xl font-bold text-indigo-400">Student Dashboard</h1>
         <div className="flex items-center gap-4">
           <span className="text-gray-300">ID: {user?.studentId}</span>
@@ -26,8 +30,8 @@ const Home = () => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center p-6">
+  {/* Main Content */}
+  <main className="flex-1 flex flex-col items-center justify-center p-6">
         <h2 className="text-3xl font-semibold text-indigo-400 mb-10">
           Welcome, {user?.studentId}!
         </h2>

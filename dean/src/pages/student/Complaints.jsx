@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LogOut, AlertCircle } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
+import Sidebar from "../../components/Sidebar";
 
 const Complaints = () => {
   const { user, logout } = useContext(AuthContext);
@@ -44,9 +45,11 @@ const Complaints = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+      <Sidebar role="student" />
+
       {/* Header */}
-      <header className="bg-gray-800 p-4 flex justify-between items-center">
+      <header className="bg-gray-800 p-4 flex justify-between items-center z-20">
         <h1 className="text-xl font-bold text-indigo-400 flex items-center gap-2">
           <AlertCircle size={20} /> Complaints
         </h1>
@@ -64,8 +67,8 @@ const Complaints = () => {
         </div>
       </header>
 
-      {/* Complaint Form */}
-      <main className="flex-1 p-6 max-w-3xl mx-auto">
+  {/* Complaint Form */}
+  <main className="page-main flex-1 p-6 max-w-3xl mx-auto">
         <form
           onSubmit={handleSubmit}
           className="bg-gray-800 p-6 rounded-lg shadow-lg mb-8"

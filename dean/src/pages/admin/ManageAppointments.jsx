@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LogOut, ClipboardList, CheckCircle, XCircle } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
+import Sidebar from "../../components/Sidebar";
 
 const ManageAppointments = () => {
   const { user, logout } = useContext(AuthContext);
@@ -54,9 +55,11 @@ const ManageAppointments = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+      <Sidebar role="admin" />
+
       {/* Header */}
-      <header className="bg-gray-800 p-4 flex justify-between items-center">
+      <header className="bg-gray-800 p-4 flex justify-between items-center z-20">
         <h1 className="text-xl font-bold text-indigo-400 flex items-center gap-2">
           <ClipboardList size={20} /> Manage Appointments
         </h1>
@@ -74,8 +77,8 @@ const ManageAppointments = () => {
         </div>
       </header>
 
-      {/* List */}
-      <main className="flex-1 p-6 max-w-4xl mx-auto">
+  {/* List */}
+  <main className="page-main flex-1 p-6 max-w-4xl mx-auto">
         <h2 className="text-lg font-semibold text-indigo-300 mb-4">
           Student Appointment Requests
         </h2>

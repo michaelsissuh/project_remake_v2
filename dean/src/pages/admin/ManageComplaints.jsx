@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { LogOut, AlertTriangle, CheckCircle, Slash } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import api from "../../api/axios"; // 👈 use shared axios instance with cookies
+import Sidebar from "../../components/Sidebar";
 
 const ManageComplaints = () => {
   const { user, logout } = useContext(AuthContext);
@@ -39,9 +40,11 @@ const ManageComplaints = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+      <Sidebar role="admin" />
+
       {/* Header */}
-      <header className="bg-gray-800 p-4 flex justify-between items-center">
+      <header className="bg-gray-800 p-4 flex justify-between items-center z-20">
         <h1 className="text-xl font-bold text-indigo-400 flex items-center gap-2">
           <AlertTriangle size={20} /> Manage Complaints
         </h1>
@@ -59,8 +62,8 @@ const ManageComplaints = () => {
         </div>
       </header>
 
-      {/* List */}
-      <main className="flex-1 p-6 max-w-4xl mx-auto">
+  {/* List */}
+  <main className="page-main flex-1 p-6 max-w-4xl mx-auto">
         <h2 className="text-lg font-semibold text-indigo-300 mb-4">
           Student Complaints
         </h2>

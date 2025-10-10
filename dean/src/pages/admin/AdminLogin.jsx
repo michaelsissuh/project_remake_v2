@@ -30,12 +30,12 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-red-400">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center text-black mb-6">
+    <div className="flex justify-center items-center min-h-screen bg-gray-900">
+      <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h2 className="text-2xl font-bold text-center text-indigo-300 mb-6">
           Admin Login
         </h2>
-        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+        {error && <p className="text-indigo-400 text-center mb-4">{error}</p>}
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label className="block mb-1 font-medium">Username</label>
@@ -61,7 +61,7 @@ const AdminLogin = () => {
           </div>
           <button
             type="submit"
-            className="btn-primary w-full py-2 px-4 rounded-lg font-medium"
+            className="w-full py-2 px-4 rounded-lg font-medium bg-indigo-500 hover:bg-indigo-400 text-white transition"
           >
             Login
           </button>

@@ -5,12 +5,12 @@ const Landing = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-red-400 text-black">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-black mb-4">
+        <h1 className="text-4xl font-bold text-indigo-300 mb-4">
           Welcome to the Dean of Students Portal
         </h1>
-        <p className="text-lg text-black">
+        <p className="text-lg text-gray-300">
           Choose your login to get started
         </p>
       </div>
@@ -19,7 +19,7 @@ const Landing = () => {
         {/* Student Button */}
         <button
           onClick={() => navigate("/student/login")}
-          className="px-10 py-6 border-black bg-white rounded-2xl shadow-lg hover:bg-blue-300 text-black transition text-xl font-semibold"
+          className="px-10 py-6 bg-gray-800 rounded-2xl shadow-lg hover:bg-gray-700 text-indigo-300 transition text-xl font-semibold"
         >
           Student Login
         </button>
@@ -27,7 +27,7 @@ const Landing = () => {
         {/* Admin Button */}
         <button
           onClick={() => navigate("/admin/login")}
-          className="px-10 py-6 border-black bg-white rounded-2xl shadow-lg hover:bg-blue-300  text-black transition text-xl font-semibold"
+          className="px-10 py-6 bg-gray-800 rounded-2xl shadow-lg hover:bg-gray-700 text-indigo-300 transition text-xl font-semibold"
         >
           Admin Login
         </button>

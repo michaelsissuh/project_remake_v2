@@ -23,14 +23,14 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-red-400">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center text-black mb-6">
+    <div className="flex justify-center items-center min-h-screen bg-gray-900">
+      <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h2 className="text-2xl font-bold text-center text-indigo-300 mb-6">
           Forgot Password
         </h2>
         {!success ? (
           <form onSubmit={handleSubmit}>
-            {error && <p className="text-red-500 mb-4">{error}</p>}
+            {error && <p className="text-indigo-400 mb-4">{error}</p>}
             <div className="mb-4">
               <label className="block mb-1 font-medium">Student ID</label>
               <input

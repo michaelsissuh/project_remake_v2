@@ -36,12 +36,12 @@ const StudentLogin = () => {
   };
 
   return (
-    <div className="bg-red-400 flex justify-center items-center min-h-screen">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center text-black mb-6">
+    <div className="bg-gray-900 flex justify-center items-center min-h-screen">
+      <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h2 className="text-2xl font-bold text-center text-indigo-300 mb-6">
           {isSignup ? "Student Sign Up" : "Student Login"}
         </h2>
-        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+        {error && <p className="text-indigo-400 text-center mb-4">{error}</p>}
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label className="block mb-1 font-medium">Student ID</label>
