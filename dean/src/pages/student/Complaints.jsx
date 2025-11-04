@@ -4,12 +4,15 @@ import { LogOut, AlertCircle } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
 import Sidebar from "../../components/Sidebar";
+import Toast from "../../components/Toast";
 
 const Complaints = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [complaints, setComplaints] = useState([]);
   const [text, setText] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   // Fetch complaints on mount
   useEffect(() => {
@@ -39,8 +42,10 @@ const Complaints = () => {
       );
       setComplaints([...complaints, res.data]);
       setText("");
+      setSuccessMsg("Complaint submitted successfully.");
     } catch (err) {
       console.error("Error submitting complaint:", err);
+      setErrorMsg(err?.response?.data?.message || "Error submitting complaint.");
     }
   };
 
@@ -69,6 +74,16 @@ const Complaints = () => {
 
   {/* Complaint Form */}
   <main className="page-main flex-1 p-6 max-w-3xl mx-auto">
+        {successMsg && (
+          <Toast
+            message={successMsg}
+            type="success"
+            onClose={() => setSuccessMsg("")}
+          />
+        )}
+        {errorMsg && (
+          <Toast message={errorMsg} type="error" onClose={() => setErrorMsg("")} />
+        )}
         <form
           onSubmit={handleSubmit}
           className="bg-gray-800 p-6 rounded-lg shadow-lg mb-8"

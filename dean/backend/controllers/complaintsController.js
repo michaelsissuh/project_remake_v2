@@ -1,4 +1,5 @@
 import pool from "../models/db.js";
+import { addNotification } from "./notificationService.js";
 
 // Student: Submit complaint
 export const submitComplaint = async (req, res) => {
@@ -12,6 +13,18 @@ export const submitComplaint = async (req, res) => {
     );
 
     const [rows] = await pool.query("SELECT * FROM complaints WHERE id = ?", [result.insertId]);
+
+    // Add notification for admin
+    try {
+      addNotification({
+        type: "complaint",
+        message: `New complaint submitted by student ${studentId}`,
+        link: `/admin/manage-complaints`,
+      });
+    } catch (e) {
+      console.warn("Could not add notification:", e);
+    }
+
     res.json(rows[0]); // returns complaint_text, status, etc.
   } catch (err) {
     console.error("❌ submitComplaint error:", err);

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { ClipboardList, AlertTriangle, LogOut } from "lucide-react";
 import Sidebar from "../../components/Sidebar";
+import NotificationBar from "../../components/NotificationBar";
 
 const AdminDashboard = () => {
   const { user, logout } = useContext(AuthContext);
@@ -21,6 +22,7 @@ const AdminDashboard = () => {
       <header className="bg-gray-800 shadow-md p-4 flex justify-between items-center z-20">
         <h1 className="text-xl font-bold text-indigo-400">Admin Dashboard</h1>
         <div className="flex items-center gap-4">
+          <NotificationBar placement="header" />
           {user && (
             <span className="text-gray-300">
               Logged in as:{" "}

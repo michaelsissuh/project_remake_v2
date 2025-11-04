@@ -8,6 +8,8 @@ CREATE TABLE appointments (
   date DATE NOT NULL,
   time VARCHAR(20) NOT NULL,
   reason TEXT,
+  -- Optional admin message stored when admin approves/declines or reschedules
+  admin_message TEXT,
   status ENUM('Pending','Approved','Declined') DEFAULT 'Pending',
   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (studentId) REFERENCES students(id) ON DELETE CASCADE

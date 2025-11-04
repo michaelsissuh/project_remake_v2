@@ -11,6 +11,13 @@ const ManageAppointments = () => {
 
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Modal / reschedule state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalAction, setModalAction] = useState(null); // "Approved" or "Declined"
+  const [selectedAppt, setSelectedAppt] = useState(null);
+  const [rescheduleDate, setRescheduleDate] = useState("");
+  const [rescheduleTime, setRescheduleTime] = useState("");
+  const [adminMessage, setAdminMessage] = useState("");
 
   // Fetch all appointments (admin side)
   useEffect(() => {
@@ -34,21 +41,50 @@ const ManageAppointments = () => {
     fetchAppointments();
   }, [user]);
 
-  // Approve / Decline appointment
-  const handleAction = async (id, action) => {
+  // Open modal to approve/decline with optional reschedule and message
+  const openActionModal = (appt, action) => {
+    setSelectedAppt(appt);
+    setModalAction(action);
+    setRescheduleDate(appt.date ? new Date(appt.date).toISOString().slice(0, 10) : "");
+    setRescheduleTime(appt.time || "");
+    setAdminMessage("");
+    setModalOpen(true);
+  };
+
+  const handleAction = async () => {
+    if (!selectedAppt || !modalAction) return;
     try {
+      const payload = {
+        status: modalAction,
+        // only send values if present
+        ...(rescheduleDate ? { rescheduleDate } : {}),
+        ...(rescheduleTime ? { rescheduleTime } : {}),
+        ...(adminMessage ? { adminMessage } : {}),
+      };
+
       await axios.put(
-        `http://localhost:5000/api/appointments/admin/${id}`,
-        { status: action },
-        { withCredentials: true } // or Authorization header if needed
+        `http://localhost:5000/api/appointments/admin/${selectedAppt.id}`,
+        payload,
+        { withCredentials: true }
       );
 
       // Update UI after successful request
       setAppointments((prev) =>
         prev.map((appt) =>
-          appt.id === id ? { ...appt, status: action } : appt
+          appt.id === selectedAppt.id
+            ? {
+                ...appt,
+                status: modalAction,
+                date: rescheduleDate || appt.date,
+                time: rescheduleTime || appt.time,
+              }
+            : appt
         )
       );
+
+      // close modal
+      setModalOpen(false);
+      setSelectedAppt(null);
     } catch (err) {
       console.error("Error updating status:", err);
     }
@@ -117,13 +153,13 @@ const ManageAppointments = () => {
                   {appt.status === "Pending" && (
                     <>
                       <button
-                        onClick={() => handleAction(appt.id, "Approved")}
+                        onClick={() => openActionModal(appt, "Approved")}
                         className="flex items-center gap-2 bg-green-600 px-4 py-2 rounded-full hover:bg-green-500 transition shadow-md hover:shadow-lg"
                       >
                         <CheckCircle size={18} /> Approve
                       </button>
                       <button
-                        onClick={() => handleAction(appt.id, "Declined")}
+                        onClick={() => openActionModal(appt, "Declined")}
                         className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded-full hover:bg-red-500 transition shadow-md hover:shadow-lg"
                       >
                         <XCircle size={18} /> Decline
@@ -138,6 +174,29 @@ const ManageAppointments = () => {
           <p className="text-gray-400">No appointment requests yet.</p>
         )}
       </main>
+        {/* Modal for reschedule / message */}
+        {modalOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white text-black rounded-lg w-full max-w-lg p-6 shadow-lg">
+              <h3 className="text-lg font-semibold mb-2">{modalAction} appointment</h3>
+              <p className="text-sm text-gray-600 mb-4">Student: {selectedAppt?.studentIdentifier || selectedAppt?.student_id}</p>
+
+              <label className="block text-sm">New date (optional)</label>
+              <input type="date" className="w-full p-2 mb-3 border rounded" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} />
+
+              <label className="block text-sm">New time (optional)</label>
+              <input type="text" placeholder="e.g. 14:00" className="w-full p-2 mb-3 border rounded" value={rescheduleTime} onChange={(e) => setRescheduleTime(e.target.value)} />
+
+              <label className="block text-sm">Message to student (optional)</label>
+              <textarea className="w-full p-2 mb-4 border rounded" rows={4} value={adminMessage} onChange={(e) => setAdminMessage(e.target.value)} />
+
+              <div className="flex justify-end gap-3">
+                <button className="px-4 py-2" onClick={() => { setModalOpen(false); setSelectedAppt(null); }}>Cancel</button>
+                <button className="bg-indigo-600 text-white px-4 py-2 rounded" onClick={handleAction}>{modalAction}</button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 };

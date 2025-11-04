@@ -4,12 +4,17 @@ import { LogOut, Calendar } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
 import Sidebar from "../../components/Sidebar";
+import Toast from "../../components/Toast";
 
 const Appointments = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [appointments, setAppointments] = useState([]);
+  const [selectedAppt, setSelectedAppt] = useState(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [form, setForm] = useState({ date: "", time: "", reason: "" });
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   // Load student's appointments
   useEffect(() => {
@@ -40,8 +45,10 @@ const Appointments = () => {
       );
       setAppointments([res.data, ...appointments]); // add new appointment to top
       setForm({ date: "", time: "", reason: "" });
+      setSuccessMsg("Appointment requested successfully.");
     } catch (err) {
       console.error("Error submitting appointment:", err);
+      setErrorMsg(err?.response?.data?.message || "Error submitting appointment.");
     }
   };
 
@@ -70,6 +77,16 @@ const Appointments = () => {
 
   {/* Appointment Form */}
   <main className="page-main flex-1 p-6 max-w-3xl mx-auto">
+        {successMsg && (
+          <Toast
+            message={successMsg}
+            type="success"
+            onClose={() => setSuccessMsg("")}
+          />
+        )}
+        {errorMsg && (
+          <Toast message={errorMsg} type="error" onClose={() => setErrorMsg("")} />
+        )}
         <form
           onSubmit={handleSubmit}
           className="bg-gray-800 p-6 rounded-lg shadow-lg mb-8"
@@ -118,12 +135,18 @@ const Appointments = () => {
               {appointments.map((appt) => (
                 <li
                   key={appt.id}
-                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between"
+                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between cursor-pointer"
+                  onClick={() => { setSelectedAppt(appt); setDetailsOpen(true); }}
                 >
-                  <span>
-                    {/* {appt.date} @ {appt.time} — {appt.reason} */}
-                    {new Date(appt.date).toLocaleDateString("en-GB")} @ {appt.time} — {appt.reason}
-                  </span>
+                  <div>
+                    <div className="font-medium">
+                      {new Date(appt.date).toLocaleDateString("en-GB")} @ {appt.time}
+                    </div>
+                    <div className="text-gray-400 text-sm">{appt.reason}</div>
+                    {appt.admin_message && (
+                      <div className="mt-2 text-sm text-indigo-300 italic">Admin: {appt.admin_message.length > 80 ? appt.admin_message.slice(0,80) + '...' : appt.admin_message}</div>
+                    )}
+                  </div>
                   <span
                     className={`px-3 py-1 rounded-full text-sm ${
                       appt.status === "Pending"
@@ -141,6 +164,30 @@ const Appointments = () => {
           )}
         </div>
       </main>
+
+      {/* Details modal for selected appointment */}
+      {detailsOpen && selectedAppt && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white text-black rounded-lg w-full max-w-lg p-6 shadow-lg">
+            <h3 className="text-lg font-semibold mb-2">Appointment details</h3>
+            <p className="text-sm text-gray-600 mb-2">{new Date(selectedAppt.date).toLocaleDateString('en-GB')} @ {selectedAppt.time}</p>
+            <p className="mb-2"><strong>Reason:</strong> {selectedAppt.reason}</p>
+            <p className="mb-2"><strong>Status:</strong> {selectedAppt.status}</p>
+            {selectedAppt.admin_message ? (
+              <div className="mt-3 p-3 bg-gray-100 rounded">
+                <h4 className="font-semibold mb-1">Message from admin</h4>
+                <p className="text-sm text-gray-800 whitespace-pre-wrap">{selectedAppt.admin_message}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No message from admin.</p>
+            )}
+
+            <div className="flex justify-end mt-4">
+              <button className="px-4 py-2 bg-indigo-600 text-white rounded" onClick={() => { setDetailsOpen(false); setSelectedAppt(null); }}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

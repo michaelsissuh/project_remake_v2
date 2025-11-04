@@ -5,6 +5,7 @@ import { LogOut, AlertTriangle, CheckCircle, Slash } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import api from "../../api/axios"; // 👈 use shared axios instance with cookies
 import Sidebar from "../../components/Sidebar";
+import NotificationBar from "../../components/NotificationBar";
 
 const ManageComplaints = () => {
   const { user, logout } = useContext(AuthContext);
@@ -50,6 +51,7 @@ const ManageComplaints = () => {
         </h1>
         <div className="flex items-center gap-4">
           <span className="text-gray-300">Logged in as: {user?.username}</span>
+          <NotificationBar placement="header" />
           <button
             onClick={() => {
               logout();
