@@ -5,7 +5,7 @@ export const adminLogin = (req, res) => {
   const { username, password } = req.body;
 
   // TODO: validate admin credentials properly
-  if (username !== "admin" || password !== "password123") {
+  if (username !== "admin" || password !== "CentralAdmin321") {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
