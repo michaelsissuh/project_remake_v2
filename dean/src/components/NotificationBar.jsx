@@ -43,10 +43,9 @@ const NotificationBar = ({ placement = "header" }) => {
 						}
 				setNotifications(data);
 			}
-		} catch (err) {
-			// silently ignore to avoid noisy console output
-			// console.error("Notifications fetch error", err);
-		}
+			} catch {
+				// silently ignore to avoid noisy console output
+			}
 	};
 
 	useEffect(() => {

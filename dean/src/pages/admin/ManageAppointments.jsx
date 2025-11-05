@@ -4,6 +4,7 @@ import { LogOut, ClipboardList, CheckCircle, XCircle } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
 import Sidebar from "../../components/Sidebar";
+import NotificationBar from "../../components/NotificationBar";
 
 const ManageAppointments = () => {
   const { user, logout } = useContext(AuthContext);
@@ -100,6 +101,7 @@ const ManageAppointments = () => {
           <ClipboardList size={20} /> Manage Appointments
         </h1>
         <div className="flex items-center gap-4">
+          <NotificationBar placement="header" />
           <span className="text-gray-300">Logged in as: {user?.username}</span>
           <button
             onClick={() => {

@@ -5,6 +5,7 @@ import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
 import Sidebar from "../../components/Sidebar";
 import Toast from "../../components/Toast";
+import Button from "../../components/Button";
 
 const Complaints = () => {
   const { user, logout } = useContext(AuthContext);
@@ -13,6 +14,8 @@ const Complaints = () => {
   const [text, setText] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
 
   // Fetch complaints on mount
   useEffect(() => {
@@ -60,15 +63,16 @@ const Complaints = () => {
         </h1>
         <div className="flex items-center gap-4">
           <span className="text-gray-300">ID: {user?.studentId}</span>
-          <button
+          <Button
+            variant="danger"
+            className="flex items-center gap-2"
             onClick={() => {
               logout();
               navigate("/");
             }}
-            className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded-lg hover:bg-red-500"
           >
             <LogOut size={18} /> Logout
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -97,12 +101,9 @@ const Complaints = () => {
             onChange={(e) => setText(e.target.value)}
             className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white mb-4"
           />
-          <button
-            type="submit"
-            className="bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-500"
-          >
+          <Button type="submit" variant="primary">
             Submit
-          </button>
+          </Button>
         </form>
 
         {/* Complaint List */}
@@ -117,25 +118,62 @@ const Complaints = () => {
               {complaints.map((c) => (
                 <li
                   key={c.id}
-                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between"
+                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between items-center"
                 >
-                  <span>{c.complaint_text}</span>
-                  <span
-                    className={`px-3 py-1 rounded-full text-sm ${
-                      c.status === "Pending"
-                        ? "bg-yellow-600"
-                        : c.status === "Resolved"
-                        ? "bg-green-600"
-                        : "bg-red-600"
-                    }`}
-                  >
-                    {c.status}
-                  </span>
+                  <div className="mr-4 flex-1">
+                    <span>{c.complaint_text}</span>
+                  </div>
+
+                  <div className="flex flex-col items-end gap-2">
+                    <span
+                      className={`px-3 py-1 rounded-full text-sm ${
+                        c.status === "Pending"
+                          ? "bg-yellow-600"
+                          : c.status === "Resolved"
+                          ? "bg-green-600"
+                          : "bg-red-600"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => { setSelectedComplaint(c); setDetailsOpen(true); }}
+                    >
+                      View details
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
         </div>
+      
+      {/* Complaint details modal */}
+      {detailsOpen && selectedComplaint && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white text-black rounded-lg w-full max-w-lg p-6 shadow-lg">
+            <h3 className="text-lg font-semibold mb-2">Complaint details</h3>
+            <p className="text-sm text-gray-600 mb-2">Status: {selectedComplaint.status}</p>
+            <p className="mb-2"><strong>Complaint:</strong> {selectedComplaint.complaint_text}</p>
+            {selectedComplaint.admin_message ? (
+              <div className="mt-3 p-3 bg-gray-100 rounded">
+                <h4 className="font-semibold mb-1">Response from admin</h4>
+                <p className="text-sm text-gray-800 whitespace-pre-wrap">{selectedComplaint.admin_message}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No response from admin.</p>
+            )}
+
+            <div className="flex justify-end mt-4">
+              <Button variant="primary" onClick={() => { setDetailsOpen(false); setSelectedComplaint(null); }}>
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       </main>
     </div>
   );

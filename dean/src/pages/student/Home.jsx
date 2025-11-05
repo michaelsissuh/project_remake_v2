@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { MessageCircle, Calendar, AlertCircle, LogOut } from "lucide-react";
 import Sidebar from "../../components/Sidebar";
+import Button from "../../components/Button";
 
 const Home = () => {
   const { user, logout } = useContext(AuthContext);
@@ -18,15 +19,16 @@ const Home = () => {
         <h1 className="text-xl font-bold text-indigo-400">Student Dashboard</h1>
         <div className="flex items-center gap-4">
           <span className="text-gray-300">ID: {user?.studentId}</span>
-          <button
+          <Button
+            variant="danger"
+            className="flex items-center gap-2"
             onClick={() => {
               logout();
               navigate("/");
             }}
-            className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded-lg hover:bg-red-500 transition"
           >
             <LogOut size={18} /> Logout
-          </button>
+          </Button>
         </div>
       </header>
 

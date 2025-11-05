@@ -5,6 +5,7 @@ import { AuthContext } from "../../context/AuthContext";
 import axios from "axios";
 import Sidebar from "../../components/Sidebar";
 import Toast from "../../components/Toast";
+import Button from "../../components/Button";
 
 const Appointments = () => {
   const { user, logout } = useContext(AuthContext);
@@ -63,15 +64,16 @@ const Appointments = () => {
         </h1>
         <div className="flex items-center gap-4">
           <span className="text-gray-300">ID: {user?.studentId}</span>
-          <button
+          <Button
+            variant="danger"
+            className="flex items-center gap-2"
             onClick={() => {
               logout();
               navigate("/");
             }}
-            className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded-lg hover:bg-red-500"
           >
             <LogOut size={18} /> Logout
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -115,12 +117,9 @@ const Appointments = () => {
               className="px-4 py-2 rounded-lg bg-gray-700 text-white"
             />
           </div>
-          <button
-            type="submit"
-            className="bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-500"
-          >
+          <Button type="submit" variant="primary">
             Submit
-          </button>
+          </Button>
         </form>
 
         {/* Appointment List */}
@@ -135,10 +134,9 @@ const Appointments = () => {
               {appointments.map((appt) => (
                 <li
                   key={appt.id}
-                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between cursor-pointer"
-                  onClick={() => { setSelectedAppt(appt); setDetailsOpen(true); }}
+                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between items-center"
                 >
-                  <div>
+                  <div className="mr-4 flex-1">
                     <div className="font-medium">
                       {new Date(appt.date).toLocaleDateString("en-GB")} @ {appt.time}
                     </div>
@@ -147,17 +145,27 @@ const Appointments = () => {
                       <div className="mt-2 text-sm text-indigo-300 italic">Admin: {appt.admin_message.length > 80 ? appt.admin_message.slice(0,80) + '...' : appt.admin_message}</div>
                     )}
                   </div>
-                  <span
-                    className={`px-3 py-1 rounded-full text-sm ${
-                      appt.status === "Pending"
-                        ? "bg-yellow-600"
-                        : appt.status === "Approved"
-                        ? "bg-green-600"
-                        : "bg-red-600"
-                    }`}
-                  >
-                    {appt.status}
-                  </span>
+
+                  <div className="flex flex-col items-end gap-2">
+                    <span
+                      className={`px-3 py-1 rounded-full text-sm ${
+                        appt.status === "Pending"
+                          ? "bg-yellow-600"
+                          : appt.status === "Approved"
+                          ? "bg-green-600"
+                          : "bg-red-600"
+                      }`}
+                    >
+                      {appt.status}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => { setSelectedAppt(appt); setDetailsOpen(true); }}
+                    >
+                      View details
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -183,7 +191,9 @@ const Appointments = () => {
             )}
 
             <div className="flex justify-end mt-4">
-              <button className="px-4 py-2 bg-indigo-600 text-white rounded" onClick={() => { setDetailsOpen(false); setSelectedAppt(null); }}>Close</button>
+              <Button variant="primary" onClick={() => { setDetailsOpen(false); setSelectedAppt(null); }}>
+                Close
+              </Button>
             </div>
           </div>
         </div>

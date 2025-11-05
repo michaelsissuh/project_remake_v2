@@ -60,15 +60,19 @@ export const getAllComplaints = async (req, res) => {
 export const updateComplaint = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status, remarks } = req.body;
+    // Accept either camelCase or snake_case from frontend
+    const { status, remarks, adminMessage, admin_message } = req.body;
 
-    await pool.query("UPDATE complaints SET status = ?, remarks = ? WHERE id = ?", [
-      status,
-      remarks,
-      id,
-    ]);
+    const adminMsgToSave = adminMessage ?? admin_message ?? null;
 
-    res.json({ message: "Complaint updated successfully" });
+    await pool.query(
+      "UPDATE complaints SET status = ?, remarks = ?, admin_message = ? WHERE id = ?",
+      [status, remarks || null, adminMsgToSave, id]
+    );
+
+    // Return the updated complaint
+    const [rows] = await pool.query("SELECT * FROM complaints WHERE id = ?", [id]);
+    res.json(rows[0] || { message: "Complaint updated successfully" });
   } catch (err) {
     res.status(500).json({ message: "Error updating complaint", error: err.message });
   }

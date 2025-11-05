@@ -12,6 +12,8 @@ const ManageComplaints = () => {
   const navigate = useNavigate();
   const [complaints, setComplaints] = useState([]);
   const [error, setError] = useState("");
+  const [replyOpenId, setReplyOpenId] = useState(null);
+  const [messageById, setMessageById] = useState({});
 
   // Fetch all complaints
   useEffect(() => {
@@ -50,8 +52,8 @@ const ManageComplaints = () => {
           <AlertTriangle size={20} /> Manage Complaints
         </h1>
         <div className="flex items-center gap-4">
-          <span className="text-gray-300">Logged in as: {user?.username}</span>
           <NotificationBar placement="header" />
+          <span className="text-gray-300">Logged in as: {user?.username}</span>
           <button
             onClick={() => {
               logout();
@@ -97,7 +99,57 @@ const ManageComplaints = () => {
                   >
                     {c.status}
                   </span>
-                  {c.status === "Pending" && (
+                  <div className="flex items-center gap-2">
+                    {/* Reply / Save message UI */}
+                    <button
+                      onClick={() => {
+                        // toggle reply area
+                        setReplyOpenId((prev) => (prev === c.id ? null : c.id));
+                        setMessageById((prev) => ({
+                          ...prev,
+                          [c.id]: prev[c.id] ?? c.admin_message ?? "",
+                        }));
+                      }}
+                      className="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 transition text-sm"
+                    >
+                      Reply
+                    </button>
+
+                    {replyOpenId === c.id && (
+                      <div className="ml-3 flex items-center gap-2">
+                        <textarea
+                          value={messageById[c.id] ?? ""}
+                          onChange={(e) =>
+                            setMessageById((prev) => ({ ...prev, [c.id]: e.target.value }))
+                          }
+                          className="bg-gray-700 text-white p-2 rounded w-64 h-20"
+                          placeholder="Write a response to the student..."
+                        />
+                        <button
+                          onClick={async () => {
+                            try {
+                              const res = await api.put(`/complaints/${c.id}`, {
+                                status: c.status,
+                                adminMessage: messageById[c.id],
+                              });
+                              // update local state with returned complaint
+                              setComplaints((prev) =>
+                                prev.map((it) => (it.id === c.id ? { ...it, ...res.data } : it))
+                              );
+                              setReplyOpenId(null);
+                            } catch (err) {
+                              console.error("Error saving message:", err);
+                              setError(err.response?.data?.message || "Failed to save message");
+                            }
+                          }}
+                          className="px-3 py-2 bg-green-600 rounded hover:bg-green-500"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    )}
+
+                    {c.status === "Pending" && (
                     <>
                       <button
                         onClick={() => handleAction(c.id, "Resolved")}
@@ -113,6 +165,7 @@ const ManageComplaints = () => {
                       </button>
                     </>
                   )}
+                  </div>
                 </div>
               </li>
             ))}

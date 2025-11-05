@@ -25,6 +25,7 @@ const authMiddleware = (role) => {
       req.user = decoded;
       next();
     } catch (err) {
+      console.error("authMiddleware token verify error:", err);
       return res.status(401).json({ message: "Unauthorized: Invalid token" });
     }
   };
