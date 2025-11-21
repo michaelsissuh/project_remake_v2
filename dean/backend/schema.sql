@@ -23,7 +23,7 @@ CREATE TABLE complaints (
   id INT AUTO_INCREMENT PRIMARY KEY,
   student_id INT NOT NULL,
   complaint_text TEXT,
-  status ENUM('Pending','Resolved','Closed') DEFAULT 'Pending',
+  status ENUM('Pending','Resolved','Closed','Dismissed') DEFAULT 'Pending',
   remarks TEXT,
   admin_message TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

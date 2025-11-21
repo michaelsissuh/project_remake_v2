@@ -13,12 +13,19 @@ const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
+
+// Development mode: Accept requests from any origin
 app.use(
   cors({
-    origin: "http://localhost:3000", // your React app
+    origin: true, // Allow all origins in development
     credentials: true,
   })
 );
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -26,4 +33,9 @@ app.use("/api/appointments", appointmentRoutes);
 app.use("/api/complaints", complaintRoutes);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const HOST = '0.0.0.0';  // Listen on all network interfaces
+app.listen(PORT, HOST, () => {
+  console.log(`Server running on http://${HOST}:${PORT}`);
+  console.log('Access locally via: http://localhost:' + PORT);
+  console.log('For network access, use your machine\'s IP address');
+});

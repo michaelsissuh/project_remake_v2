@@ -12,6 +12,34 @@
 	transition: padding-left 180ms ease;
 }
 
+/* Global layout helpers and reusable component classes */
+@layer components {
+	/* Central container used by pages for consistent max-width and padding */
+	.app-container {
+		@apply mx-auto max-w-6xl px-4 py-8;
+	}
+
+	/* Card style for forms and list containers */
+	.card {
+		@apply bg-gray-800 p-6 rounded-lg shadow-md mb-6;
+	}
+
+	/* Form within a card with nicer spacing */
+	.form-card > *:not(:last-child) {
+		@apply mb-4;
+	}
+
+	/* Grid for lists to create consistent gaps and responsive columns */
+	.list-grid {
+		@apply grid gap-4;
+	}
+
+	/* Status badge to match Button sizing */
+	.status-badge {
+		@apply inline-flex items-center justify-center px-4 py-2 rounded-full text-sm md:text-base;
+	}
+}
+
 /* when the sidebar (sibling) is hovered or focused-within, increase left padding */
 .sidebar:hover ~ .page-main,
 .sidebar:focus-within ~ .page-main,

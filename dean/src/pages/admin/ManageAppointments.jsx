@@ -1,8 +1,8 @@
 import React, { useState, useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, ClipboardList, CheckCircle, XCircle } from "lucide-react";
+import { LogOut, ClipboardList, CheckCircle, XCircle, Calendar } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
-import axios from "axios";
+import api from "../../api/axios";
 import Sidebar from "../../components/Sidebar";
 import NotificationBar from "../../components/NotificationBar";
 
@@ -24,9 +24,7 @@ const ManageAppointments = () => {
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/appointments/admin", {
-          withCredentials: true, // or use Authorization if that's how auth is handled
-        });
+        const res = await api.get("/appointments/admin");
 
         console.log("Fetched appointments:", res.data);
 
@@ -63,11 +61,7 @@ const ManageAppointments = () => {
         ...(adminMessage ? { adminMessage } : {}),
       };
 
-      await axios.put(
-        `http://localhost:5000/api/appointments/admin/${selectedAppt.id}`,
-        payload,
-        { withCredentials: true }
-      );
+      await api.put(`/appointments/admin/${selectedAppt.id}`, payload);
 
       // Update UI after successful request
       setAppointments((prev) =>
@@ -116,20 +110,16 @@ const ManageAppointments = () => {
       </header>
 
   {/* List */}
-  <main className="page-main flex-1 p-6 max-w-4xl mx-auto">
-        <h2 className="text-lg font-semibold text-indigo-300 mb-4">
-          Student Appointment Requests
-        </h2>
+  <main className="page-main flex-1 app-container">
+        <div className="card">
+          <h2 className="text-lg font-semibold text-indigo-300 mb-4">Student Appointment Requests</h2>
 
-        {loading ? (
-          <p className="text-gray-400">Loading appointments...</p>
-        ) : Array.isArray(appointments) && appointments.length > 0 ? (
-          <ul className="space-y-4">
-            {appointments.map((appt) => (
-              <li
-                key={appt.id}
-                className="bg-gray-800 p-6 rounded-lg shadow flex flex-col md:flex-row md:justify-between md:items-center"
-              >
+          {loading ? (
+            <p className="text-gray-400">Loading appointments...</p>
+          ) : Array.isArray(appointments) && appointments.length > 0 ? (
+            <ul className="list-grid">
+              {appointments.map((appt) => (
+                <li key={appt.id} className="bg-gray-800 p-6 rounded-lg shadow flex flex-col md:flex-row md:justify-between md:items-center">
                 <div>
                   <p className="font-semibold text-white">
                     Student: {appt.studentIdentifier || appt.student_id}
@@ -142,11 +132,13 @@ const ManageAppointments = () => {
                 </div>
                 <div className="flex gap-3 mt-4 md:mt-0 items-center">
                   <span
-                    className={`px-3 py-1 rounded-full text-sm ${
+                    className={`inline-flex items-center justify-center px-4 py-2 rounded-full text-sm md:text-base ${
                       appt.status === "Pending"
                         ? "bg-yellow-600"
                         : appt.status === "Approved"
                         ? "bg-green-600"
+                        : appt.status === "Rescheduled"
+                        ? "bg-indigo-600"
                         : "bg-red-600"
                     }`}
                   >
@@ -166,15 +158,22 @@ const ManageAppointments = () => {
                       >
                         <XCircle size={18} /> Decline
                       </button>
+                      <button
+                        onClick={() => openActionModal(appt, "Rescheduled")}
+                        className="flex items-center gap-2 bg-indigo-600 px-4 py-2 rounded-full hover:bg-indigo-500 transition shadow-md hover:shadow-lg"
+                      >
+                        <Calendar size={18} /> Reschedule
+                      </button>
                     </>
                   )}
                 </div>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-gray-400">No appointment requests yet.</p>
-        )}
+          ) : (
+            <p className="text-gray-400">No appointment requests yet.</p>
+          )}
+        </div>
       </main>
         {/* Modal for reschedule / message */}
         {modalOpen && (

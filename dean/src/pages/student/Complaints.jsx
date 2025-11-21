@@ -1,11 +1,12 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut, AlertCircle } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
-import axios from "axios";
+import api from "../../api/axios";
 import Sidebar from "../../components/Sidebar";
 import Toast from "../../components/Toast";
 import Button from "../../components/Button";
+import StatusPill from "../../components/StatusPill";
 
 const Complaints = () => {
   const { user, logout } = useContext(AuthContext);
@@ -17,20 +18,24 @@ const Complaints = () => {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
 
-  // Fetch complaints on mount
-  useEffect(() => {
-    const fetchComplaints = async () => {
-      try {
-        const res = await axios.get("http://localhost:5000/api/complaints/my", {
-          withCredentials: true,
-        });
-        setComplaints(res.data);
-      } catch (err) {
-        console.error("Error fetching complaints:", err);
-      }
-    };
-    fetchComplaints();
+  // Fetch complaints (extracted so we can call it on events)
+  const fetchComplaints = useCallback(async () => {
+    try {
+      const res = await api.get("/complaints/my");
+      setComplaints(res.data);
+    } catch (err) {
+      console.error("Error fetching complaints:", err);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchComplaints();
+
+    // listen for notification events (fired by NotificationBar) and refetch
+    const handler = () => fetchComplaints();
+    window.addEventListener("notification:received", handler);
+    return () => window.removeEventListener("notification:received", handler);
+  }, [fetchComplaints]);
 
   // Submit complaint
   const handleSubmit = async (e) => {
@@ -38,11 +43,7 @@ const Complaints = () => {
     if (!text.trim()) return;
 
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/complaints",
-        { complaintText: text },
-        { withCredentials: true }
-      );
+      const res = await api.post("/complaints", { complaintText: text });
       setComplaints([...complaints, res.data]);
       setText("");
       setSuccessMsg("Complaint submitted successfully.");
@@ -77,7 +78,7 @@ const Complaints = () => {
       </header>
 
   {/* Complaint Form */}
-  <main className="page-main flex-1 p-6 max-w-3xl mx-auto">
+  <main className="page-main flex-1 app-container">
         {successMsg && (
           <Toast
             message={successMsg}
@@ -88,10 +89,7 @@ const Complaints = () => {
         {errorMsg && (
           <Toast message={errorMsg} type="error" onClose={() => setErrorMsg("")} />
         )}
-        <form
-          onSubmit={handleSubmit}
-          className="bg-gray-800 p-6 rounded-lg shadow-lg mb-8"
-        >
+        <form onSubmit={handleSubmit} className="card form-card">
           <h2 className="text-lg font-semibold text-indigo-300 mb-4">
             Submit Complaint
           </h2>
@@ -107,35 +105,20 @@ const Complaints = () => {
         </form>
 
         {/* Complaint List */}
-        <div>
-          <h2 className="text-lg font-semibold text-indigo-300 mb-4">
-            My Complaints
-          </h2>
+        <div className="card">
+          <h2 className="text-lg font-semibold text-indigo-300 mb-4">My Complaints</h2>
           {complaints.length === 0 ? (
             <p className="text-gray-400">No complaints yet.</p>
           ) : (
-            <ul className="space-y-4">
+            <ul className="list-grid">
               {complaints.map((c) => (
-                <li
-                  key={c.id}
-                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between items-center"
-                >
-                  <div className="mr-4 flex-1">
-                    <span>{c.complaint_text}</span>
-                  </div>
+                  <li key={c.id} className="bg-gray-800 p-4 rounded-lg shadow flex justify-between items-center">
+                    <div className="mr-4 flex-1">
+                      <span>{c.complaint_text}</span>
+                    </div>
 
                   <div className="flex flex-col items-end gap-2">
-                    <span
-                      className={`px-3 py-1 rounded-full text-sm ${
-                        c.status === "Pending"
-                          ? "bg-yellow-600"
-                          : c.status === "Resolved"
-                          ? "bg-green-600"
-                          : "bg-red-600"
-                      }`}
-                    >
-                      {c.status}
-                    </span>
+                    <StatusPill status={c.status === "Dismissed" ? "Dismissed" : c.status} />
                     <Button
                       size="sm"
                       variant="secondary"

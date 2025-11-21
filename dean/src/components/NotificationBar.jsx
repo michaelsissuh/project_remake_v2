@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useContext, useCallback } from "react";
 import api from "../api/axios";
 import Toast from "./Toast";
+import { AuthContext } from "../context/AuthContext";
 
 // NotificationBar
 // - Polls /api/notifications
@@ -13,9 +14,11 @@ const NotificationBar = ({ placement = "header" }) => {
 		const unseenIdsRef = useRef(new Set());
 		const initializedRef = useRef(false); // avoid showing toasts on first load
 
+	const { user } = useContext(AuthContext);
+
 	const wrapperClass = placement === "header" ? "flex items-center" : "fixed top-4 right-4 z-50";
 
-	const fetch = async () => {
+	const fetch = useCallback(async () => {
 		try {
 			const { data } = await api.get("/notifications");
 			if (Array.isArray(data)) {
@@ -34,7 +37,17 @@ const NotificationBar = ({ placement = "header" }) => {
 								if (!prev.has(id)) {
 									// show a short 2s toast for the first new notification
 									const n = data.find((x) => x.id === id);
-									setToast({ message: n.message, type: n.type || "info" });
+									// don't show pop-up toasts for admin users (they have the bell)
+									if (!user || user.role !== "admin") {
+										setToast({ message: n.message, type: n.type || "info" });
+									}
+
+									// broadcast a DOM event so other parts of the UI (student pages) can react
+									try {
+										window.dispatchEvent(new CustomEvent("notification:received", { detail: n }));
+									} catch (e) {
+										// ignore if running in non-browser environment
+									}
 									break;
 								}
 							}
@@ -46,13 +59,13 @@ const NotificationBar = ({ placement = "header" }) => {
 			} catch {
 				// silently ignore to avoid noisy console output
 			}
-	};
+	}, [user]);
 
 	useEffect(() => {
 		fetch();
 		const iv = setInterval(fetch, 5000); // poll every 5s
 		return () => clearInterval(iv);
-	}, []);
+	}, [fetch]);
 
 	const markRead = async (id) => {
 		try {

@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut, Calendar } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
-import axios from "axios";
+import api from "../../api/axios";
 import Sidebar from "../../components/Sidebar";
 import Toast from "../../components/Toast";
 import Button from "../../components/Button";
@@ -17,21 +17,24 @@ const Appointments = () => {
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Load student's appointments
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      try {
-        const res = await axios.get(
-          "http://localhost:5000/api/appointments/student/my",
-          { withCredentials: true }
-        );
-        setAppointments(res.data);
-      } catch (err) {
-        console.error("Error fetching appointments:", err);
-      }
-    };
-    fetchAppointments();
+  // Load student's appointments (extracted so we can call it on events)
+  const fetchAppointments = useCallback(async () => {
+    try {
+      const res = await api.get("/appointments/student/my");
+      setAppointments(res.data);
+    } catch (err) {
+      console.error("Error fetching appointments:", err);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAppointments();
+
+    // refresh appointments when a notification arrives (admin action)
+    const handler = () => fetchAppointments();
+    window.addEventListener("notification:received", handler);
+    return () => window.removeEventListener("notification:received", handler);
+  }, [fetchAppointments]);
 
   // Submit new appointment
   const handleSubmit = async (e) => {
@@ -39,11 +42,7 @@ const Appointments = () => {
     if (!form.date || !form.time || !form.reason) return;
 
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/appointments/student",
-        form,
-        { withCredentials: true }
-      );
+      const res = await api.post("/appointments/student", form);
       setAppointments([res.data, ...appointments]); // add new appointment to top
       setForm({ date: "", time: "", reason: "" });
       setSuccessMsg("Appointment requested successfully.");
@@ -78,7 +77,7 @@ const Appointments = () => {
       </header>
 
   {/* Appointment Form */}
-  <main className="page-main flex-1 p-6 max-w-3xl mx-auto">
+  <main className="page-main flex-1 app-container">
         {successMsg && (
           <Toast
             message={successMsg}
@@ -89,10 +88,7 @@ const Appointments = () => {
         {errorMsg && (
           <Toast message={errorMsg} type="error" onClose={() => setErrorMsg("")} />
         )}
-        <form
-          onSubmit={handleSubmit}
-          className="bg-gray-800 p-6 rounded-lg shadow-lg mb-8"
-        >
+        <form onSubmit={handleSubmit} className="card form-card">
           <h2 className="text-lg font-semibold text-indigo-300 mb-4">
             Request Appointment
           </h2>
@@ -123,19 +119,14 @@ const Appointments = () => {
         </form>
 
         {/* Appointment List */}
-        <div>
-          <h2 className="text-lg font-semibold text-indigo-300 mb-4">
-            My Appointments
-          </h2>
+        <div className="card">
+          <h2 className="text-lg font-semibold text-indigo-300 mb-4">My Appointments</h2>
           {appointments.length === 0 ? (
             <p className="text-gray-400">No appointments yet.</p>
           ) : (
-            <ul className="space-y-4">
+            <ul className="list-grid">
               {appointments.map((appt) => (
-                <li
-                  key={appt.id}
-                  className="bg-gray-800 p-4 rounded-lg shadow flex justify-between items-center"
-                >
+                <li key={appt.id} className="bg-gray-800 p-4 rounded-lg shadow flex justify-between items-center">
                   <div className="mr-4 flex-1">
                     <div className="font-medium">
                       {new Date(appt.date).toLocaleDateString("en-GB")} @ {appt.time}
@@ -148,13 +139,15 @@ const Appointments = () => {
 
                   <div className="flex flex-col items-end gap-2">
                     <span
-                      className={`px-3 py-1 rounded-full text-sm ${
-                        appt.status === "Pending"
-                          ? "bg-yellow-600"
-                          : appt.status === "Approved"
-                          ? "bg-green-600"
-                          : "bg-red-600"
-                      }`}
+                      className={`inline-flex items-center justify-center px-4 py-2 rounded-full text-sm md:text-base ${
+                          appt.status === "Pending"
+                            ? "bg-yellow-600"
+                            : appt.status === "Approved"
+                            ? "bg-green-600"
+                            : appt.status === "Rescheduled"
+                            ? "bg-indigo-600"
+                            : "bg-red-600"
+                        }`}
                     >
                       {appt.status}
                     </span>

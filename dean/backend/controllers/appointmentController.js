@@ -85,7 +85,8 @@ export const updateAppointmentStatus = async (req, res) => {
     // Accept optional fields for rescheduling and admin message
     const { status, rescheduleDate, rescheduleTime, adminMessage } = req.body;
 
-    if (!["Approved", "Declined"].includes(status)) {
+    // Allow 'Rescheduled' as a valid admin action so admin can update date/time
+    if (!["Approved", "Declined", "Rescheduled"].includes(status)) {
       return res.status(400).json({ message: "Invalid status" });
     }
 

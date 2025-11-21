@@ -14,7 +14,7 @@ Usage (PowerShell)
 DB_HOST=localhost
 DB_USER=root
 DB_PASS=your_mysql_password
-DB_NAME=dean_db
+DB_NAME=remake
 # optional: override admin credentials
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=CentralAdmin321
@@ -43,7 +43,7 @@ If you run the recreate script, the admin password will be overwritten to the co
 Verification
 - Connect to MySQL and run:
 
-SELECT table_name FROM information_schema.tables WHERE table_schema = 'dean_db';
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'remake';
 
 - Try logging into the app using the admin credentials above.
 
