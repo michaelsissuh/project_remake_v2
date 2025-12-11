@@ -44,7 +44,7 @@ const StudentLogin = () => {
         {error && <p className="text-indigo-400 text-center mb-4">{error}</p>}
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block mb-1 font-medium">Student ID</label>
+            <label className="block mb-1 font-medium text-white">Student ID</label>
             <input
               type="text"
               name="studentId"
@@ -55,7 +55,7 @@ const StudentLogin = () => {
             />
           </div>
           <div className="mb-6">
-            <label className="block mb-1 font-medium">Password</label>
+            <label className="block mb-1 font-medium text-white">Password</label>
             <input
               type="password"
               name="password"
@@ -67,7 +67,7 @@ const StudentLogin = () => {
           </div>
           <button
             type="submit"
-            className="btn-primary w-full py-2 px-4 rounded-lg font-medium"
+            className="btn-primary w-full py-2 px-4 rounded-lg font-medium text-white"
           >
             {isSignup ? "Sign Up" : "Login"}
           </button>

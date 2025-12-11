@@ -49,7 +49,13 @@ export const getMyComplaints = async (req, res) => {
 // Admin: Get all complaints
 export const getAllComplaints = async (req, res) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM complaints ORDER BY created_at DESC");
+    const [rows] = await pool.query(
+      `SELECT c.*, s.student_id AS studentIdentifier
+       FROM complaints c
+       LEFT JOIN students s ON c.student_id = s.id
+       ORDER BY c.created_at DESC`
+    );
+
     res.json(rows);
   } catch (err) {
     res.status(500).json({ message: "Error fetching complaints", error: err.message });
@@ -70,8 +76,15 @@ export const updateComplaint = async (req, res) => {
       [status, remarks || null, adminMsgToSave, id]
     );
 
-    // Return the updated complaint
-    const [rows] = await pool.query("SELECT * FROM complaints WHERE id = ?", [id]);
+    // Return the updated complaint including student registration id for admin
+    const [rows] = await pool.query(
+      `SELECT c.*, s.student_id AS studentIdentifier
+       FROM complaints c
+       LEFT JOIN students s ON c.student_id = s.id
+       WHERE c.id = ?`,
+      [id]
+    );
+
     res.json(rows[0] || { message: "Complaint updated successfully" });
   } catch (err) {
     res.status(500).json({ message: "Error updating complaint", error: err.message });

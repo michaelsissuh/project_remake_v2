@@ -77,7 +77,7 @@ const ManageComplaints = () => {
               {complaints.map((c) => (
                 <li key={c.id} className="bg-gray-800 p-6 rounded-lg shadow flex flex-col md:flex-row md:justify-between md:items-center">
                   <div>
-                    <p className="font-semibold text-white">Student ID: {c.student_id}</p>
+                    <p className="font-semibold text-white">Student: {c.studentIdentifier || c.student_id}</p>
                     <p className="text-gray-400 italic">"{c.complaint_text}"</p>
                   </div>
 

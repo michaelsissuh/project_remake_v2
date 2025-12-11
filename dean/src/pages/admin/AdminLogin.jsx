@@ -38,7 +38,7 @@ const AdminLogin = () => {
         {error && <p className="text-indigo-400 text-center mb-4">{error}</p>}
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block mb-1 font-medium">Username</label>
+            <label className="block mb-1 font-medium text-white">Username</label>
             <input
               type="text"
               name="username"
@@ -49,7 +49,7 @@ const AdminLogin = () => {
             />
           </div>
           <div className="mb-6">
-            <label className="block mb-1 font-medium">Password</label>
+            <label className="block mb-1 font-medium text-white">Password</label>
             <input
               type="password"
               name="password"
