@@ -4,17 +4,19 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-  "set-env": "node scripts/set-env.js",
-  "dev": "npm run set-env && vite --host",
-  "dev:backend": "cd backend && node server.js",
-  "dev:all": "npm run set-env && concurrently \"npm run dev:backend\" \"npm run dev\"",
+    "set-env": "node scripts/set-env.js",
+    "dev": "npm run set-env && vite --host",
+    "dev:backend": "cd backend && node server.js",
+    "dev:all": "npm run set-env && concurrently \"npm run dev:backend\" \"npm run dev\"",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@huggingface/inference": "^4.13.5",
     "axios": "^1.11.0",
     "bcryptjs": "^3.0.2",
+    "cohere-ai": "^7.20.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",
@@ -22,6 +24,7 @@
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.542.0",
     "mysql2": "^3.14.3",
+    "openai": "^6.10.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.8.2"

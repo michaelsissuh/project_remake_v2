@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { useContext } from "react";
 import Sidebar from "../../components/Sidebar";
+import api from "../../api/axios";
 
 const ChatWithDean = () => {
   const { user, logout } = useContext(AuthContext);
@@ -13,10 +14,21 @@ const ChatWithDean = () => {
   ]);
   const [newMessage, setNewMessage] = useState("");
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!newMessage.trim()) return;
-    setMessages([...messages, { sender: "student", text: newMessage }]);
+    const studentMessage = { sender: "student", text: newMessage };
+    setMessages(prev => [...prev, studentMessage]);
     setNewMessage("");
+
+    try {
+      const res = await api.post('/chat/message', { message: newMessage });
+      const deanResponse = { sender: "dean", text: res.data.response };
+      setMessages(prev => [...prev, deanResponse]);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      // Optionally, add an error message
+      setMessages(prev => [...prev, { sender: "dean", text: "Sorry, I'm unable to respond right now." }]);
+    }
   };
 
   return (
