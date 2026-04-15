@@ -18,7 +18,7 @@ const landingCards = [
     icon: Shield,
   },
   {
-    title: "Visitor Booking Portal",
+    title: "Visitor Portal",
     description: "Request visitor access and manage campus bookings.",
     path: "/visitor/login",
     accent: "text-yellow-300",
@@ -44,7 +44,7 @@ const Landing = () => {
             Dean of Students Portal
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Your campus support hub in one place
+            Your one way portal to access the Dean Of Students office
           </h1>
           <p className="mt-5 text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-8">
             Unified access for students, admins, hostels, and visitors.
@@ -59,7 +59,7 @@ const Landing = () => {
             >
               <div className="flex items-center gap-4 mb-6">
                 <span className={`inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-slate-800 text-2xl ${card.accent}`}>
-                  <i className={card.icon} />
+                  <card.icon className="h-7 w-7" />
                 </span>
                 <h2 className="text-xl font-semibold text-white">{card.title}</h2>
               </div>

@@ -1,4 +1,5 @@
 import React, { useState, useContext } from "react";
+import { Building } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import api from "../../api/axios";
@@ -35,94 +36,108 @@ const VisitorLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
-      <div className="bg-gray-800 rounded-3xl shadow-2xl p-10 w-full max-w-3xl">
-        <div className="mb-6">
-          <BackButton label="Back to previous page" />
-        </div>
-        <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-indigo-300 mb-4">
-            Visitor Venue Booking Portal
-          </h1>
-          <p className="text-gray-300 text-base md:text-lg max-w-2xl mx-auto">
-            External visitors can register, book campus venues, upload their formal letter to the Dean, and track request status.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 mb-8">
-          <div className="bg-gray-900 border border-gray-700 p-6 rounded-3xl shadow-lg">
-            <h2 className="text-xl font-semibold text-white mb-3">Visitor Login</h2>
-            <p className="text-gray-400 leading-relaxed">
-              Use your email and password to sign in and continue with your venue request.
-            </p>
+    <div className="min-h-screen bg-slate-950 text-white">
+      <div className="mx-auto max-w-6xl px-6 py-12 sm:px-8 lg:px-12">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] items-center">
+          <div className="space-y-6">
+            <div className="inline-flex items-center gap-3 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm text-slate-200">
+              <Building className="h-4 w-4 text-indigo-300" />
+              Visitor Portal
+            </div>
+            <div>
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                Visitor booking made simple.
+              </h1>
+              <p className="mt-5 max-w-2xl text-base sm:text-lg text-slate-300 leading-8">
+                Register or login to request visitor access, manage bookings, and stay updated on approvals.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+                <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Fast requests</p>
+                <p className="mt-3 text-lg font-semibold text-white">Submit booking details quickly and securely.</p>
+              </div>
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+                <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Clear status</p>
+                <p className="mt-3 text-lg font-semibold text-white">Track your visitor approval progress in one place.</p>
+              </div>
+            </div>
           </div>
-          <div className="bg-gray-900 border border-gray-700 p-6 rounded-3xl shadow-lg">
-            <h2 className="text-xl font-semibold text-white mb-3">New Visitor?</h2>
-            <p className="text-gray-400 leading-relaxed">
-              Create an account to submit visitor booking requests and track approval progress.
-            </p>
-          </div>
-        </div>
 
-        <div className="bg-slate-950 rounded-3xl border border-slate-800 p-8 shadow-lg">
-          <h2 className="text-2xl font-semibold text-white mb-5">{isSignup ? "Visitor Sign Up" : "Visitor Login"}</h2>
-          {error && <p className="mb-4 rounded-xl bg-rose-600/20 px-4 py-3 text-rose-200">{error}</p>}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {isSignup && (
+          <div className="rounded-[2rem] border border-slate-800 bg-slate-900/90 p-8 shadow-xl shadow-black/20">
+            <div className="mb-6 flex items-center justify-between gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-300">Full Name</label>
+                <h2 className="text-3xl font-semibold text-white">
+                  {isSignup ? "Visitor Sign Up" : "Visitor Login"}
+                </h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  {isSignup
+                    ? "Create your visitor account to request campus access and bookings."
+                    : "Login to continue your visitor booking application."}
+                </p>
+              </div>
+              <BackButton label="Back" />
+            </div>
+
+            {error && <p className="mb-4 rounded-2xl bg-rose-600/20 px-4 py-3 text-rose-200">{error}</p>}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {isSignup && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-300">Full Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
+                    required
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-sm font-medium text-slate-300">Email</label>
                 <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
+                  type="email"
+                  name="email"
+                  value={formData.email}
                   onChange={handleChange}
-                  className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white"
+                  className="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
                   required
                 />
               </div>
-            )}
-            <div>
-              <label className="block text-sm font-medium text-slate-300">Email</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300">Password</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white"
-                required
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300">Password</label>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
+                  required
+                />
+              </div>
 
-            <button
-              type="submit"
-              className="w-full rounded-2xl bg-indigo-600 px-5 py-3 text-white font-semibold hover:bg-indigo-500 transition"
-            >
-              {isSignup ? "Create account" : "Login"}
-            </button>
-          </form>
+              <button
+                type="submit"
+                className="w-full rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              >
+                {isSignup ? "Create account" : "Login"}
+              </button>
+            </form>
 
-          <div className="mt-6 text-center text-sm text-slate-400">
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignup((prev) => !prev);
-                setError("");
-              }}
-              className="text-indigo-300 hover:text-indigo-200"
-            >
-              {isSignup ? "Already have an account? Login" : "New here? Sign up"}
-            </button>
+            <div className="mt-6 text-center text-sm text-slate-400">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSignup((prev) => !prev);
+                  setError("");
+                }}
+                className="text-indigo-300 hover:text-indigo-200"
+              >
+                {isSignup ? "Already have an account? Login" : "New here? Sign up"}
+              </button>
+            </div>
           </div>
         </div>
       </div>

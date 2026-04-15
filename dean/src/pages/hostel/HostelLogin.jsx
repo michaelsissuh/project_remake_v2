@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
+import { Building } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BackButton from "../../components/BackButton";
 import api from "../../api/axios";
@@ -55,69 +56,82 @@ const HostelLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
-      <div className="bg-gray-800 rounded-3xl shadow-2xl p-10 w-full max-w-3xl">
-        <div className="mb-6">
-          <BackButton label="Back to previous page" />
-        </div>
-        <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-indigo-300 mb-4">
-            Hostel Manager Login
-          </h1>
-          <p className="text-gray-300 text-base md:text-lg max-w-2xl mx-auto">
-            Select your hostel account and authenticate with your password to submit and track complaints.
-          </p>
-        </div>
+    <div className="min-h-screen bg-slate-950 text-white">
+      <div className="mx-auto max-w-6xl px-6 py-12 sm:px-8 lg:px-12">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] items-center">
+          <div className="space-y-6">
+            <div className="inline-flex items-center gap-3 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm text-slate-200">
+              <Building className="h-4 w-4 text-pink-300" />
+              Hostel Portal
+            </div>
+            <div>
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                Hostel management for campus housing.
+              </h1>
+              <p className="mt-5 max-w-2xl text-base sm:text-lg text-slate-300 leading-8">
+                Sign in with your assigned hostel account to manage complaints, review updates, and coordinate support.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+                <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Hostel control</p>
+                <p className="mt-3 text-lg font-semibold text-white">Track accommodation issues and respond faster.</p>
+              </div>
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+                <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Secure access</p>
+                <p className="mt-3 text-lg font-semibold text-white">Login with your hostel credentials in a secure portal.</p>
+              </div>
+            </div>
+          </div>
 
-        <div className="grid gap-8 md:grid-cols-2 mb-8">
-          <div className="bg-gray-900 border border-gray-700 p-6 rounded-3xl shadow-lg">
-            <h2 className="text-xl font-semibold text-white mb-3">Quick Access</h2>
-            <p className="text-gray-400 leading-relaxed">
-              Login with the hostel account created by the dean office. No separate registration is required.
-            </p>
-          </div>
-          <div className="bg-gray-900 border border-gray-700 p-6 rounded-3xl shadow-lg">
-            <h2 className="text-xl font-semibold text-white mb-3">Why use this portal?</h2>
-            <p className="text-gray-400 leading-relaxed">
-              Submit accommodation complaints, monitor status updates, and see dean responses in one place.
-            </p>
-          </div>
-        </div>
+          <div className="rounded-[2rem] border border-slate-800 bg-slate-900/90 p-8 shadow-xl shadow-black/20">
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-3xl font-semibold text-white">Hostel manager login</h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  Pick your hostel and enter your password to continue.
+                </p>
+              </div>
+              <BackButton label="Back" />
+            </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {error && <p className="text-red-400 text-center">{error}</p>}
-          <div>
-            <label className="block text-gray-300 mb-2">Hostel Name</label>
-            <select
-              value={selectedHostel}
-              onChange={(e) => setSelectedHostel(e.target.value)}
-              className="form-input w-full rounded-3xl border border-gray-700 bg-gray-900 px-4 py-3 text-white"
-            >
-              {hostels.map((hostel) => (
-                <option key={hostel.id} value={hostel.id}>
-                  {hostel.hostel_name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-gray-300 mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="form-input w-full rounded-3xl border border-gray-700 bg-gray-900 px-4 py-3 text-white"
-              placeholder="Enter password"
-              required
-            />
-          </div>
-          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading || hostels.length === 0}>
-            {loading ? "Logging in..." : "Sign in"}
-          </Button>
-        </form>
+            {error && <p className="mb-6 rounded-2xl bg-rose-600/20 px-4 py-3 text-sm text-rose-200">{error}</p>}
 
-        <div className="mt-10 text-center">
-          <Button variant="secondary" size="md" className="w-full" onClick={() => navigate("/")}>Back to portal home</Button>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-slate-300">Hostel account</label>
+                <select
+                  value={selectedHostel}
+                  onChange={(e) => setSelectedHostel(e.target.value)}
+                  className="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
+                >
+                  {hostels.map((hostel) => (
+                    <option key={hostel.id} value={hostel.id}>
+                      {hostel.hostel_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
+                  placeholder="Enter password"
+                  required
+                />
+              </div>
+              <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading || hostels.length === 0}>
+                {loading ? "Logging in..." : "Sign in"}
+              </Button>
+            </form>
+
+            <div className="mt-8 text-center">
+              <Button variant="secondary" size="md" className="w-full" onClick={() => navigate("/")}>Back to portal home</Button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
