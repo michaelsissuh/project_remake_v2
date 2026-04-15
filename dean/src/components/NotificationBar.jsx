@@ -78,6 +78,8 @@ const NotificationBar = ({ placement = "header" }) => {
 	};
 
 	const remove = async (id) => {
+		if (!window.confirm("Remove this notification?")) return;
+
 		try {
 			await api.delete(`/notifications/${id}`);
 			setNotifications((prev) => prev.filter((p) => p.id !== id));
@@ -88,6 +90,8 @@ const NotificationBar = ({ placement = "header" }) => {
 	};
 
 	const clearAll = async () => {
+		if (!window.confirm("Clear all notifications? This cannot be undone.")) return;
+
 		try {
 			await api.delete(`/notifications`);
 			setNotifications([]);
