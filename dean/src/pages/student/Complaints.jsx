@@ -82,7 +82,7 @@ const Complaints = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
       <Sidebar role="student" />
 
       {/* Header */}
@@ -224,17 +224,17 @@ const Complaints = () => {
       {/* Complaint details modal */}
       {detailsOpen && selectedComplaint && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white text-black rounded-lg w-full max-w-lg p-6 shadow-lg">
+          <div className="bg-slate-950 text-white rounded-3xl w-full max-w-lg p-6 shadow-xl shadow-black/30">
             <h3 className="text-lg font-semibold mb-2">Complaint details</h3>
-            <p className="text-sm text-gray-600 mb-2">Status: {selectedComplaint.status}</p>
+            <p className="text-sm text-slate-300 mb-2">Status: {selectedComplaint.status}</p>
             <p className="mb-2"><strong>Complaint:</strong> {selectedComplaint.complaint_text}</p>
             {selectedComplaint.admin_message ? (
-              <div className="mt-3 p-3 bg-gray-100 rounded">
-                <h4 className="font-semibold mb-1">Response from admin</h4>
-                <p className="text-sm text-gray-800 whitespace-pre-wrap">{selectedComplaint.admin_message}</p>
+              <div className="mt-3 p-3 bg-slate-900 rounded-3xl">
+                <h4 className="font-semibold mb-1 text-white">Response from admin</h4>
+                <p className="text-sm text-slate-300 whitespace-pre-wrap">{selectedComplaint.admin_message}</p>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No response from admin.</p>
+              <p className="text-sm text-slate-400">No response from admin.</p>
             )}
 
             <div className="flex justify-end mt-4">

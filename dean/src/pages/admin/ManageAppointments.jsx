@@ -86,7 +86,7 @@ const ManageAppointments = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
       <Sidebar role="admin" />
 
       {/* Header */}
@@ -178,22 +178,22 @@ const ManageAppointments = () => {
         {/* Modal for reschedule / message */}
         {modalOpen && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white text-black rounded-lg w-full max-w-lg p-6 shadow-lg">
+            <div className="bg-slate-950 text-white rounded-3xl w-full max-w-lg p-6 shadow-xl shadow-black/30">
               <h3 className="text-lg font-semibold mb-2">{modalAction} appointment</h3>
-              <p className="text-sm text-gray-600 mb-4">Student: {selectedAppt?.studentIdentifier || selectedAppt?.student_id}</p>
+              <p className="text-sm text-slate-300 mb-4">Student: {selectedAppt?.studentIdentifier || selectedAppt?.student_id}</p>
 
-              <label className="block text-sm">New date (optional)</label>
-              <input type="date" className="w-full p-2 mb-3 border rounded" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} />
+              <label className="block text-sm text-slate-300">New date (optional)</label>
+              <input type="date" className="w-full p-2 mb-3 rounded-2xl border border-slate-700 bg-slate-900 text-white" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} />
 
-              <label className="block text-sm">New time (optional)</label>
-              <input type="text" placeholder="e.g. 14:00" className="w-full p-2 mb-3 border rounded" value={rescheduleTime} onChange={(e) => setRescheduleTime(e.target.value)} />
+              <label className="block text-sm text-slate-300">New time (optional)</label>
+              <input type="text" placeholder="e.g. 14:00" className="w-full p-2 mb-3 rounded-2xl border border-slate-700 bg-slate-900 text-white" value={rescheduleTime} onChange={(e) => setRescheduleTime(e.target.value)} />
 
-              <label className="block text-sm">Message to student (optional)</label>
-              <textarea className="w-full p-2 mb-4 border rounded" rows={4} value={adminMessage} onChange={(e) => setAdminMessage(e.target.value)} />
+              <label className="block text-sm text-slate-300">Message to student (optional)</label>
+              <textarea className="w-full p-2 mb-4 rounded-2xl border border-slate-700 bg-slate-900 text-white" rows={4} value={adminMessage} onChange={(e) => setAdminMessage(e.target.value)} />
 
               <div className="flex justify-end gap-3">
-                <button className="px-4 py-2" onClick={() => { setModalOpen(false); setSelectedAppt(null); }}>Cancel</button>
-                <button className="bg-indigo-600 text-white px-4 py-2 rounded" onClick={handleAction}>{modalAction}</button>
+                <button className="px-4 py-2 text-slate-300 hover:text-white transition" onClick={() => { setModalOpen(false); setSelectedAppt(null); }}>Cancel</button>
+                <button className="bg-indigo-600 text-white px-4 py-2 rounded-full hover:bg-indigo-500 transition" onClick={handleAction}>{modalAction}</button>
               </div>
             </div>
           </div>

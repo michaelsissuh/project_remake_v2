@@ -21,7 +21,7 @@
 
 	/* Card style for forms and list containers */
 	.card {
-		@apply bg-gray-800 p-6 rounded-lg shadow-md mb-6;
+		@apply bg-gray-900 border border-slate-800 p-6 rounded-3xl shadow-xl shadow-black/20 mb-6;
 	}
 
 	/* Form within a card with nicer spacing */

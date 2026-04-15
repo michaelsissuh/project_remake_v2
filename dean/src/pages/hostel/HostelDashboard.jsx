@@ -61,7 +61,7 @@ const HostelDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white py-8 px-6 lg:px-10">
+    <div className="min-h-screen bg-slate-950 text-white py-8 px-6 lg:px-10">
       <div className="max-w-6xl mx-auto">
         <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
           <div>

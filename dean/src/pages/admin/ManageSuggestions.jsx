@@ -28,7 +28,7 @@ const ManageSuggestions = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
       <Sidebar role="admin" />
 
       <header className="bg-gray-800 p-4 flex justify-between items-center z-20">

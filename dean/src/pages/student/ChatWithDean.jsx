@@ -32,7 +32,7 @@ const ChatWithDean = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
       <Sidebar role="student" />
 
       {/* Header */}

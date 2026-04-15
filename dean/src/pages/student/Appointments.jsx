@@ -53,7 +53,7 @@ const Appointments = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-gray-900 text-white flex flex-col">
+    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
       <Sidebar role="student" />
 
       {/* Header */}
@@ -169,18 +169,18 @@ const Appointments = () => {
       {/* Details modal for selected appointment */}
       {detailsOpen && selectedAppt && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white text-black rounded-lg w-full max-w-lg p-6 shadow-lg">
+          <div className="bg-slate-950 text-white rounded-3xl w-full max-w-lg p-6 shadow-xl shadow-black/30">
             <h3 className="text-lg font-semibold mb-2">Appointment details</h3>
-            <p className="text-sm text-gray-600 mb-2">{new Date(selectedAppt.date).toLocaleDateString('en-GB')} @ {selectedAppt.time}</p>
+            <p className="text-sm text-slate-300 mb-2">{new Date(selectedAppt.date).toLocaleDateString('en-GB')} @ {selectedAppt.time}</p>
             <p className="mb-2"><strong>Reason:</strong> {selectedAppt.reason}</p>
             <p className="mb-2"><strong>Status:</strong> {selectedAppt.status}</p>
             {selectedAppt.admin_message ? (
-              <div className="mt-3 p-3 bg-gray-100 rounded">
-                <h4 className="font-semibold mb-1">Message from admin</h4>
-                <p className="text-sm text-gray-800 whitespace-pre-wrap">{selectedAppt.admin_message}</p>
+              <div className="mt-3 p-3 bg-slate-900 rounded-3xl">
+                <h4 className="font-semibold mb-1 text-white">Message from admin</h4>
+                <p className="text-sm text-slate-300 whitespace-pre-wrap">{selectedAppt.admin_message}</p>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No message from admin.</p>
+              <p className="text-sm text-slate-400">No message from admin.</p>
             )}
 
             <div className="flex justify-end mt-4">

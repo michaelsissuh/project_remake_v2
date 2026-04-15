@@ -24,7 +24,7 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-900">
+    <div className="flex justify-center items-center min-h-screen bg-slate-950">
       <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
         <div className="mb-6">
           <BackButton label="Back to previous page" />
