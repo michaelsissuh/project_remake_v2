@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { ClipboardList, AlertTriangle, LogOut } from "lucide-react";
+import { ClipboardList, AlertTriangle, MessageCircle, LogOut } from "lucide-react";
 import Sidebar from "../../components/Sidebar";
 import NotificationBar from "../../components/NotificationBar";
 
@@ -74,6 +74,23 @@ const AdminDashboard = () => {
             </h3>
             <p className="text-gray-400">
               Review and respond to submitted student complaints.
+            </p>
+          </Link>
+
+          {/* Manage Suggestions */}
+          <Link
+            to="/admin/manage-suggestions"
+            className="bg-gray-800 p-8 rounded-2xl shadow-lg hover:bg-gray-700 transition text-center"
+          >
+            <MessageCircle
+              className="mx-auto mb-4 text-indigo-400"
+              size={40}
+            />
+            <h3 className="text-xl font-bold text-indigo-300 mb-2">
+              Student Suggestions
+            </h3>
+            <p className="text-gray-400">
+              View all student suggestions submitted through the suggestion box.
             </p>
           </Link>
         </div>

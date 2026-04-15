@@ -12,30 +12,39 @@ const Complaints = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [complaints, setComplaints] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [text, setText] = useState("");
+  const [suggestionTitle, setSuggestionTitle] = useState("");
+  const [suggestionMessage, setSuggestionMessage] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [suggestionSuccessMsg, setSuggestionSuccessMsg] = useState("");
+  const [suggestionErrorMsg, setSuggestionErrorMsg] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
 
-  // Fetch complaints (extracted so we can call it on events)
-  const fetchComplaints = useCallback(async () => {
+  // Fetch complaints and suggestions (extracted so we can call it on events)
+  const fetchData = useCallback(async () => {
     try {
-      const res = await api.get("/complaints/my");
-      setComplaints(res.data);
+      const [complaintRes, suggestionRes] = await Promise.all([
+        api.get("/complaints/my"),
+        api.get("/suggestions/my"),
+      ]);
+      setComplaints(complaintRes.data);
+      setSuggestions(suggestionRes.data);
     } catch (err) {
-      console.error("Error fetching complaints:", err);
+      console.error("Error fetching complaints or suggestions:", err);
     }
   }, []);
 
   useEffect(() => {
-    fetchComplaints();
+    fetchData();
 
     // listen for notification events (fired by NotificationBar) and refetch
-    const handler = () => fetchComplaints();
+    const handler = () => fetchData();
     window.addEventListener("notification:received", handler);
     return () => window.removeEventListener("notification:received", handler);
-  }, [fetchComplaints]);
+  }, [fetchData]);
 
   // Submit complaint
   const handleSubmit = async (e) => {
@@ -44,12 +53,31 @@ const Complaints = () => {
 
     try {
       const res = await api.post("/complaints", { complaintText: text });
-      setComplaints([...complaints, res.data]);
+      setComplaints((prev) => [...prev, res.data]);
       setText("");
       setSuccessMsg("Complaint submitted successfully.");
     } catch (err) {
       console.error("Error submitting complaint:", err);
       setErrorMsg(err?.response?.data?.message || "Error submitting complaint.");
+    }
+  };
+
+  const handleSubmitSuggestion = async (e) => {
+    e.preventDefault();
+    if (!suggestionTitle.trim() || !suggestionMessage.trim()) return;
+
+    try {
+      const res = await api.post("/suggestions", {
+        title: suggestionTitle,
+        message: suggestionMessage,
+      });
+      setSuggestions((prev) => [res.data, ...prev]);
+      setSuggestionTitle("");
+      setSuggestionMessage("");
+      setSuggestionSuccessMsg("Suggestion submitted successfully.");
+    } catch (err) {
+      console.error("Error submitting suggestion:", err);
+      setSuggestionErrorMsg(err?.response?.data?.message || "Error submitting suggestion.");
     }
   };
 
@@ -103,6 +131,66 @@ const Complaints = () => {
             Submit
           </Button>
         </form>
+
+        <form onSubmit={handleSubmitSuggestion} className="card form-card mt-6">
+          <h2 className="text-lg font-semibold text-indigo-300 mb-4">
+            Student Suggestion Box
+          </h2>
+          {suggestionSuccessMsg && (
+            <Toast
+              message={suggestionSuccessMsg}
+              type="success"
+              onClose={() => setSuggestionSuccessMsg("")}
+            />
+          )}
+          {suggestionErrorMsg && (
+            <Toast
+              message={suggestionErrorMsg}
+              type="error"
+              onClose={() => setSuggestionErrorMsg("")}
+            />
+          )}
+          <input
+            type="text"
+            placeholder="Suggestion title"
+            value={suggestionTitle}
+            onChange={(e) => setSuggestionTitle(e.target.value)}
+            className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white mb-4"
+          />
+          <textarea
+            placeholder="Describe your suggestion..."
+            value={suggestionMessage}
+            onChange={(e) => setSuggestionMessage(e.target.value)}
+            className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white mb-4"
+            rows={5}
+          />
+          <Button type="submit" variant="secondary">
+            Submit Suggestion
+          </Button>
+        </form>
+
+        <div className="card mt-6">
+          <h2 className="text-lg font-semibold text-indigo-300 mb-4">My Suggestions</h2>
+          {suggestions.length === 0 ? (
+            <p className="text-gray-400">No suggestions yet.</p>
+          ) : (
+            <ul className="list-grid">
+              {suggestions.map((suggestion) => (
+                <li key={suggestion.id} className="bg-gray-800 p-4 rounded-lg shadow">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                      <h3 className="font-semibold text-white">{suggestion.title}</h3>
+                      <span className="text-gray-400 text-sm">
+                        {new Date(suggestion.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-gray-200 whitespace-pre-wrap">{suggestion.message}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {/* Complaint List */}
         <div className="card">

@@ -20,6 +20,7 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageAppointments from "./pages/admin/ManageAppointments";
 import ManageComplaints from "./pages/admin/ManageComplaints";
+import ManageSuggestions from "./pages/admin/ManageSuggestions";
 
 function App() {
   return (
@@ -88,6 +89,14 @@ function App() {
             element={
               <PrivateRoute role="admin">
                 <ManageComplaints />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-suggestions"
+            element={
+              <PrivateRoute role="admin">
+                <ManageSuggestions />
               </PrivateRoute>
             }
           />

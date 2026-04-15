@@ -5,7 +5,7 @@ import mysql from "mysql2/promise";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 
-// This script recreates a fresh database named `remake` using the
+// This script recreates a fresh database named `final_project` using the
 // existing `schema.sql` and ensures a default admin user exists.
 
 dotenv.config();
@@ -13,8 +13,8 @@ dotenv.config();
 const DB_HOST = process.env.DB_HOST || "localhost";
 const DB_USER = process.env.DB_USER || "root";
 const DB_PASS = process.env.DB_PASS || "";
-// Target DB name is intentionally fixed to 'remake'
-const DB_NAME = "remake";
+// Target DB name is intentionally fixed to 'final_project'
+const DB_NAME = "final_project";
 
 // Resolve __dirname correctly in ES modules and build the path to schema.sql
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

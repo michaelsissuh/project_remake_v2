@@ -10,7 +10,7 @@ dotenv.config();
 const DB_HOST = process.env.DB_HOST || "localhost";
 const DB_USER = process.env.DB_USER || "root";
 const DB_PASS = process.env.DB_PASS || "";
-const DB_NAME = process.env.DB_NAME || "remake";
+const DB_NAME = process.env.DB_NAME || "final_project"; // Default to 'final_project' if not set in .env
 // Resolve __dirname correctly in ES modules and build the path to schema.sql
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SQL_FILE = path.resolve(__dirname, "..", "schema.sql");
