@@ -22,6 +22,10 @@ import ManageAppointments from "./pages/admin/ManageAppointments";
 import ManageComplaints from "./pages/admin/ManageComplaints";
 import ManageSuggestions from "./pages/admin/ManageSuggestions";
 
+// Visitor / Hostel pages
+import VisitorLogin from "./pages/visitor/VisitorLogin";
+import HostelLogin from "./pages/hostel/HostelLogin";
+
 function App() {
   return (
     <AuthProvider>
@@ -32,6 +36,8 @@ function App() {
           <Route path="/student/login" element={<StudentLogin />} />
           <Route path="/student/forgot-password" element={<ForgotPassword />} />
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/visitor/login" element={<VisitorLogin />} />
+          <Route path="/hostel/login" element={<HostelLogin />} />
 
           {/* Student Protected Routes */}
           <Route
