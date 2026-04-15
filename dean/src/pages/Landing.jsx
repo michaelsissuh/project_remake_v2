@@ -1,38 +1,35 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { GraduationCap, Shield, CalendarCheck, Building } from "lucide-react";
 
 const landingCards = [
   {
     title: "Student Portal",
-    description:
-      "Access student services for appointments, complaints, dean chat, and academic support.",
+    description: "Book appointments, submit complaints, and chat with the dean.",
     path: "/student/login",
     accent: "text-indigo-300",
-    icon: "fas fa-user-graduate",
+    icon: GraduationCap,
   },
   {
     title: "Admin Portal",
-    description:
-      "Manage campus appointments, complaints, suggestions, and administrator workflows.",
+    description: "Manage appointments, complaints, suggestions, and campus alerts.",
     path: "/admin/login",
     accent: "text-green-300",
-    icon: "fas fa-user-shield",
+    icon: Shield,
   },
   {
-    title: "Visitor / Booking Portal",
-    description:
-      "Request visitor access, manage venue bookings, and coordinate campus visits.",
+    title: "Visitor Booking Portal",
+    description: "Request visitor access and manage campus bookings.",
     path: "/visitor/login",
     accent: "text-yellow-300",
-    icon: "fas fa-calendar-check",
+    icon: CalendarCheck,
   },
   {
     title: "Hostel Portal",
-    description:
-      "Report accommodation issues, connect with hostel management, and review resident support.",
+    description: "Report accommodation issues and connect with hostel support.",
     path: "/hostel/login",
     accent: "text-pink-300",
-    icon: "fas fa-building",
+    icon: Building,
   },
 ];
 
@@ -47,11 +44,10 @@ const Landing = () => {
             Dean of Students Portal
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Welcome to the Dean of Students Portal
+            Your campus support hub in one place
           </h1>
           <p className="mt-5 text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-8">
-            A unified gateway connecting students, administrators, hostel managers, and external visitors
-            across the campus support experience.
+            Unified access for students, admins, hostels, and visitors.
           </p>
         </div>
 
@@ -65,10 +61,7 @@ const Landing = () => {
                 <span className={`inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-slate-800 text-2xl ${card.accent}`}>
                   <i className={card.icon} />
                 </span>
-                <div>
-                  <p className="text-sm uppercase tracking-[0.24em] text-slate-400">{card.title}</p>
-                  <h2 className="mt-2 text-xl font-semibold text-white">{card.title}</h2>
-                </div>
+                <h2 className="text-xl font-semibold text-white">{card.title}</h2>
               </div>
               <p className="text-slate-400 leading-relaxed mb-8">{card.description}</p>
               <button
