@@ -2,6 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import authRoutes from "./routes/authRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
@@ -9,12 +11,18 @@ import complaintRoutes from "./routes/complaintRoutes.js";
 import suggestionRoutes from "./routes/suggestionRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
+import hostelRoutes from "./routes/hostelRoutes.js";
+import visitorRoutes from "./routes/visitorRoutes.js";
 
 dotenv.config();
 const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Development mode: Accept requests from any origin
 app.use(
@@ -36,6 +44,8 @@ app.use("/api/complaints", complaintRoutes);
 app.use("/api/suggestions", suggestionRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/hostels", hostelRoutes);
+app.use("/api/visitor", visitorRoutes);
 
 const PORT = process.env.PORT || 5000;
 const HOST = '0.0.0.0';  // Listen on all network interfaces

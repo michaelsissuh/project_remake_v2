@@ -8,7 +8,7 @@ const StudentLogin = () => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({ studentId: "", password: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", studentId: "", password: "" });
   const [isSignup, setIsSignup] = useState(false);
   const [error, setError] = useState("");
 
@@ -47,6 +47,32 @@ const StudentLogin = () => {
         </h2>
         {error && <p className="text-indigo-400 text-center mb-4">{error}</p>}
         <form onSubmit={handleSubmit}>
+          {isSignup && (
+            <div className="mb-4">
+              <label className="block mb-1 font-medium text-white">Full Name</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className="form-input w-full rounded-lg px-4 py-2"
+                required
+              />
+            </div>
+          )}
+          {isSignup && (
+            <div className="mb-4">
+              <label className="block mb-1 font-medium text-white">Email</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className="form-input w-full rounded-lg px-4 py-2"
+                required
+              />
+            </div>
+          )}
           <div className="mb-4">
             <label className="block mb-1 font-medium text-white">Student ID</label>
             <input

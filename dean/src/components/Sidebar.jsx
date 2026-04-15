@@ -22,7 +22,7 @@ const Sidebar = ({ role = "student" }) => {
   const adminItems = [
     { key: "dashboard", label: "Dashboard", icon: <HomeIcon size={18} />, to: "/admin/dashboard" },
     { key: "manage-appointments", label: "Manage Appointments", icon: <ClipboardList size={18} />, to: "/admin/manage-appointments" },
-    { key: "manage-complaints", label: "Manage Complaints", icon: <AlertTriangle size={18} />, to: "/admin/manage-complaints" },
+    { key: "manage-visitor-bookings", label: "Visitor Bookings", icon: <ClipboardList size={18} />, to: "/admin/manage-visitor-bookings" },
     { key: "manage-suggestions", label: "Suggestions", icon: <MessageCircle size={18} />, to: "/admin/manage-suggestions" },
   ];
 

@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { ClipboardList, AlertTriangle, MessageCircle, LogOut } from "lucide-react";
+import { ClipboardList, AlertTriangle, MessageCircle, LogOut, Home as HomeIcon } from "lucide-react";
 import Sidebar from "../../components/Sidebar";
 import NotificationBar from "../../components/NotificationBar";
 
@@ -62,6 +62,22 @@ const AdminDashboard = () => {
 
           {/* Manage Complaints */}
           <Link
+            to="/admin/manage-visitor-bookings"
+            className="bg-gray-800 p-8 rounded-2xl shadow-lg hover:bg-gray-700 transition text-center"
+          >
+            <ClipboardList
+              className="mx-auto mb-4 text-indigo-400"
+              size={40}
+            />
+            <h3 className="text-xl font-bold text-indigo-300 mb-2">
+              Visitor Bookings
+            </h3>
+            <p className="text-gray-400">
+              Review external visitor venue booking requests and uploaded letters.
+            </p>
+          </Link>
+
+          <Link
             to="/admin/manage-complaints"
             className="bg-gray-800 p-8 rounded-2xl shadow-lg hover:bg-gray-700 transition text-center"
           >
@@ -74,6 +90,40 @@ const AdminDashboard = () => {
             </h3>
             <p className="text-gray-400">
               Review and respond to submitted student complaints.
+            </p>
+          </Link>
+
+          {/* Manage Hostels */}
+          <Link
+            to="/admin/manage-hostels"
+            className="bg-gray-800 p-8 rounded-2xl shadow-lg hover:bg-gray-700 transition text-center"
+          >
+            <HomeIcon
+              className="mx-auto mb-4 text-indigo-400"
+              size={40}
+            />
+            <h3 className="text-xl font-bold text-indigo-300 mb-2">
+              Manage Hostels
+            </h3>
+            <p className="text-gray-400">
+              Create hostel accounts and maintain hostel manager credentials.
+            </p>
+          </Link>
+
+          {/* Hostel Complaints */}
+          <Link
+            to="/admin/manage-hostel-complaints"
+            className="bg-gray-800 p-8 rounded-2xl shadow-lg hover:bg-gray-700 transition text-center"
+          >
+            <AlertTriangle
+              className="mx-auto mb-4 text-indigo-400"
+              size={40}
+            />
+            <h3 className="text-xl font-bold text-indigo-300 mb-2">
+              Hostel Complaints
+            </h3>
+            <p className="text-gray-400">
+              Review and respond to complaints submitted by hostel managers.
             </p>
           </Link>
 

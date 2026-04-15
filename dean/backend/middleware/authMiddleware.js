@@ -34,4 +34,6 @@ const authMiddleware = (role) => {
 // Wrappers
 export const protectStudent = authMiddleware("student");
 export const protectAdmin = authMiddleware("admin");
+export const protectHostel = authMiddleware("hostel");
+export const protectVisitor = authMiddleware("visitor");
 export default authMiddleware;

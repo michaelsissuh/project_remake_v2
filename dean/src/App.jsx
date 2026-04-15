@@ -21,10 +21,15 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageAppointments from "./pages/admin/ManageAppointments";
 import ManageComplaints from "./pages/admin/ManageComplaints";
 import ManageSuggestions from "./pages/admin/ManageSuggestions";
+import ManageHostels from "./pages/admin/ManageHostels";
+import ManageHostelComplaints from "./pages/admin/ManageHostelComplaints";
+import ManageVisitorBookings from "./pages/admin/ManageVisitorBookings";
 
 // Visitor / Hostel pages
 import VisitorLogin from "./pages/visitor/VisitorLogin";
+import VisitorDashboard from "./pages/visitor/VisitorDashboard";
 import HostelLogin from "./pages/hostel/HostelLogin";
+import HostelDashboard from "./pages/hostel/HostelDashboard";
 
 function App() {
   return (
@@ -37,6 +42,14 @@ function App() {
           <Route path="/student/forgot-password" element={<ForgotPassword />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/visitor/login" element={<VisitorLogin />} />
+          <Route
+            path="/visitor/dashboard"
+            element={
+              <PrivateRoute role="visitor">
+                <VisitorDashboard />
+              </PrivateRoute>
+            }
+          />
           <Route path="/hostel/login" element={<HostelLogin />} />
 
           {/* Student Protected Routes */}
@@ -91,6 +104,14 @@ function App() {
             }
           />
           <Route
+            path="/admin/manage-visitor-bookings"
+            element={
+              <PrivateRoute role="admin">
+                <ManageVisitorBookings />
+              </PrivateRoute>
+            }
+          />
+          <Route
             path="/admin/manage-complaints"
             element={
               <PrivateRoute role="admin">
@@ -103,6 +124,30 @@ function App() {
             element={
               <PrivateRoute role="admin">
                 <ManageSuggestions />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-hostels"
+            element={
+              <PrivateRoute role="admin">
+                <ManageHostels />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-hostel-complaints"
+            element={
+              <PrivateRoute role="admin">
+                <ManageHostelComplaints />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/hostel/dashboard"
+            element={
+              <PrivateRoute role="hostel">
+                <HostelDashboard />
               </PrivateRoute>
             }
           />
