@@ -1,10 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import BackButton from "../../components/BackButton";
 
 const VisitorLogin = () => {
   return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
       <div className="bg-gray-800 rounded-3xl shadow-2xl p-10 w-full max-w-3xl">
+        <div className="mb-6">
+          <BackButton label="Back to previous page" />
+        </div>
         <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-indigo-300 mb-4">
             Visitor & Venue Booking Portal

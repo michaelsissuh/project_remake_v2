@@ -2,6 +2,7 @@ import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import api from "../../api/axios";
+import BackButton from "../../components/BackButton";
 
 const StudentLogin = () => {
   const { login } = useContext(AuthContext);
@@ -38,6 +39,9 @@ const StudentLogin = () => {
   return (
     <div className="bg-gray-900 flex justify-center items-center min-h-screen">
       <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+        <div className="mb-6">
+          <BackButton label="Back to previous page" />
+        </div>
         <h2 className="text-2xl font-bold text-center text-indigo-300 mb-6">
           {isSignup ? "Student Sign Up" : "Student Login"}
         </h2>
