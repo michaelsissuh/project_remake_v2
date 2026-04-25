@@ -1,49 +1,114 @@
-"# Dean Remake
+# Dean Remake
 
 ## Overview
 
-This project is a university Dean portal remake that connects students and administrators through a modern web interface. It includes:
+This repository contains a university Dean portal remake built as a React + Vite frontend with an Express + MySQL backend.
 
-- A student dashboard for appointments, complaints, and direct chat with the Deans office.
-- An admin dashboard for managing appointment requests and complaint cases.
-- A backend API with authentication, MySQL storage, and notification support.
-- An AI-powered chat endpoint that simulates conversations with a Dean using Cohere.
+It provides:
+
+- Student-facing pages for appointments, complaints, chat, and dashboard access
+- Admin-facing pages for managing appointments, complaints, hostels, suggestions, and visitor bookings
+- A backend API with JWT authentication, file uploads, notification workflows, and AI chat support
+- A development workflow that can run frontend and backend together
 
 ## What the project does
 
 Students can:
 
-- Log in and access their dashboard
-- Submit appointments and view their status
-- File complaints and track responses
-- Chat with the Dean as a virtual support channel
+- Log in and access their personal dashboard
+- Submit appointment requests and see status updates
+- File complaints and view admin responses
+- Chat with the Dean/administration using an AI-assisted conversation flow
 
 Admins can:
 
-- Log in to an admin-only interface
-- View and update appointment requests
-- Review and respond to complaints
-- Manage user notifications and system activity
+- Log in to an admin dashboard
+- Review and update appointment requests
+- Manage complaints, hostel reports, suggestions, and visitor bookings
+- Send messages and manage notifications
 
 ## Architecture
 
-The repository is organized as a single project rooted in `dean/` with two main parts:
+The code is organized under the `dean/` folder:
 
-- `dean/src/`  React + Vite frontend
-- `dean/backend/`  Express API server with MySQL database support
+- `dean/src/` → React + Vite frontend
+- `dean/backend/` → Express API server and database logic
 
 ## Key technologies
 
 - Frontend: React, Vite, Tailwind CSS, React Router
 - Backend: Node.js, Express, MySQL (`mysql2`), JWT authentication
-- AI chat: Cohere chat API
-- Dev tools: ESLint, Prettier, concurrent process support
+- AI chat: `cohere-ai`
+- Email: Brevo (Sendinblue) API for OTP verification
+- Development tools: ESLint, Prettier, `concurrently`
+
+## OTP Email Verification System
+
+The backend includes a complete OTP (One-Time Password) email verification system:
+
+### Features
+
+- **Secure OTP Generation**: 6-digit random OTP with 5-minute expiration
+- **Email Delivery**: Uses Brevo API for transactional emails
+- **Database Storage**: Hashed OTPs stored in MySQL with attempt tracking
+- **Rate Limiting**: Basic protection against spam requests (1 per minute per email)
+- **Attempt Limits**: Maximum 5 verification attempts per OTP
+- **Auto Cleanup**: Expired OTPs are automatically removed after verification
+
+### API Endpoints
+
+- `POST /auth/request-otp` - Request OTP for an email address
+- `POST /auth/verify-otp` - Verify OTP code
+- `POST /auth/student/forgot-password` - Request OTP for password reset (requires valid student email)
+- `POST /auth/student/reset-password` - Reset password using OTP verification
+
+### Password Reset Flow
+
+1. **Request OTP**: `POST /api/auth/student/forgot-password`
+   ```json
+   {
+     "email": "student@university.edu"
+   }
+   ```
+
+2. **Reset Password**: `POST /api/auth/student/reset-password`
+   ```json
+   {
+     "email": "student@university.edu",
+     "otp": "123456",
+     "newPassword": "newpassword123"
+   }
+   ```
+
+### Setup Requirements
+
+Add to your `.env` file:
+```
+BREVO_API_KEY=your_brevo_api_key_here
+FROM_EMAIL=noreply@deanoffice.com
+```
+
+### Database Table
+
+The system creates an `email_otps` table automatically via migration:
+```sql
+CREATE TABLE email_otps (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  otp_hash VARCHAR(255) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  attempts INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_email (email),
+  INDEX idx_expires_at (expires_at)
+);
+```
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js (recommended v18+)
+- Node.js v18+ (recommended)
 - npm
 - MySQL database server
 
@@ -57,9 +122,9 @@ cd dean
 npm install
 ```
 
-3. Configure environment variables in `dean/backend/.env`.
+3. Create or update the backend `.env` file in `dean/backend/` with the required values.
 
-Required values include:
+Required variables:
 
 - `DB_HOST`
 - `DB_USER`
@@ -71,61 +136,81 @@ Required values include:
 - `ADMIN_PASSWORD`
 - `FRONTEND_URL`
 
-> Do not commit secret keys or passwords to source control.
+Optional backend variable:
 
-4. Start the backend server:
+- `PORT` (defaults to `5000`)
+
+4. Run the backend server:
 
 ```bash
 npm run dev:backend
 ```
 
-5. Start the frontend app:
+5. Run the frontend app:
 
 ```bash
 npm run dev
 ```
 
-6. In development, you can run both together using:
+6. To launch both frontend and backend together:
 
 ```bash
 npm run dev:all
 ```
 
+### Environment helper
+
+The repository includes `dean/scripts/set-env.js`, which updates the frontend `.env` and appends the frontend origin to `dean/backend/.env` when `npm run dev` or `npm run dev:all` starts.
+
+## API routes
+
+The backend exposes routes under `/api` for:
+
+- `/api/auth`
+- `/api/appointments`
+- `/api/complaints`
+- `/api/suggestions`
+- `/api/notifications`
+- `/api/chat`
+- `/api/hostels`
+- `/api/visitor`
+- `/api/health`
+
 ## Project structure
 
-- `dean/src/`  React app source code
-  - `pages/`  student and admin pages
-  - `components/`  reusable UI components
-  - `context/`  authentication context
-  - `api/`  Axios API client
-- `dean/backend/`  Express server and routes
-  - `controllers/`  business logic handlers
-  - `routes/`  API route definitions
-  - `models/`  database models and connection
-  - `middleware/`  auth protection middleware
-  - `migrations/`  database schema updates
+- `dean/src/`
+  - `pages/` → student, admin, hostel, and visitor pages
+  - `components/` → reusable UI components
+  - `context/` → authentication context
+  - `api/` → Axios API client
+- `dean/backend/`
+  - `controllers/` → request handlers and business logic
+  - `routes/` → route definitions
+  - `models/` → database models and connection
+  - `middleware/` → auth and request middleware
+  - `migrations/` → schema and data migrations
 
 ## Available scripts
 
 From the `dean/` folder:
 
-- `npm run dev`  run the frontend locally
-- `npm run dev:backend`  run the backend server locally
-- `npm run dev:all`  run both frontend and backend together
-- `npm run build`  build the frontend for production
-- `npm run lint`  run ESLint checks
-- `npm run preview`  preview the production build
+- `npm run dev` → start the frontend locally
+- `npm run dev:backend` → start the backend server locally
+- `npm run dev:all` → start both frontend and backend together
+- `npm run build` → build the frontend for production
+- `npm run lint` → run ESLint checks
+- `npm run preview` → preview the built frontend
 
 ## Notes
 
-- The chat feature is powered by Cohere and uses the `cohere-ai` package.
-- Authentication is role-based for students and admins.
-- The backend includes a health check at `/api/health`.
+- The frontend uses Vite and can proxy API requests to the backend.
+- The backend listens on `0.0.0.0` and defaults to port `5000`.
+- Uploaded files are served from `dean/backend/uploads`.
+- The project uses role-based authentication for students and admins.
 
 ## Recommended next steps
 
-- Secure environment variables in production
-- Add a database migration or seed script for admin setup
-- Add user registration and password recovery flows if needed
-- Replace placeholder AI prompt text with institution-specific content
-" 
+- Secure environment variables for production deployments
+- Add database seed scripts for admin user creation
+- Implement password recovery and user registration flows
+- Customize AI prompts and messaging for your institution

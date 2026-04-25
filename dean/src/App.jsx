@@ -27,6 +27,7 @@ import ManageVisitorBookings from "./pages/admin/ManageVisitorBookings";
 
 // Visitor / Hostel pages
 import VisitorLogin from "./pages/visitor/VisitorLogin";
+import VisitorForgotPassword from "./pages/visitor/ForgotPassword";
 import VisitorDashboard from "./pages/visitor/VisitorDashboard";
 import HostelLogin from "./pages/hostel/HostelLogin";
 import HostelDashboard from "./pages/hostel/HostelDashboard";
@@ -42,6 +43,7 @@ function App() {
           <Route path="/student/forgot-password" element={<ForgotPassword />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/visitor/login" element={<VisitorLogin />} />
+          <Route path="/visitor/forgot-password" element={<VisitorForgotPassword />} />
           <Route
             path="/visitor/dashboard"
             element={

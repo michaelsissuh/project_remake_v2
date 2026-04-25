@@ -126,7 +126,7 @@ const VisitorLogin = () => {
               </button>
             </form>
 
-            <div className="mt-6 text-center text-sm text-slate-400">
+            <div className="mt-8 border-t border-slate-700 pt-6 text-center text-sm text-slate-400 space-y-3">
               <button
                 type="button"
                 onClick={() => {
@@ -137,6 +137,17 @@ const VisitorLogin = () => {
               >
                 {isSignup ? "Already have an account? Login" : "New here? Sign up"}
               </button>
+              {!isSignup && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate("/visitor/forgot-password");
+                  }}
+                  className="block w-full text-slate-300 hover:text-white"
+                >
+                  Forgot password?
+                </button>
+              )}
             </div>
           </div>
         </div>

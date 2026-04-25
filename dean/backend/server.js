@@ -13,6 +13,7 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import hostelRoutes from "./routes/hostelRoutes.js";
 import visitorRoutes from "./routes/visitorRoutes.js";
+import { cleanupExpiredOTPs } from "./utils/otpService.js";
 
 dotenv.config();
 const app = express();
@@ -53,4 +54,13 @@ app.listen(PORT, HOST, () => {
   console.log(`Server running on http://${HOST}:${PORT}`);
   console.log('Access locally via: http://localhost:' + PORT);
   console.log('For network access, use your machine\'s IP address');
+
+  // Clean up expired OTPs every hour
+  setInterval(async () => {
+    try {
+      await cleanupExpiredOTPs();
+    } catch (error) {
+      console.error('Error cleaning up expired OTPs:', error);
+    }
+  }, 60 * 60 * 1000); // 1 hour
 });
