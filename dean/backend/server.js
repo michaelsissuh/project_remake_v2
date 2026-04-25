@@ -62,7 +62,8 @@ app.use("/api/visitor", visitorRoutes);
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../dist')));
   // Serve index.html for all unmatched routes (SPA)
-  app.get('*', (req, res) => {
+  // app.get('*', (req, res) => 
+  app.use((req, res) =>  { 
     res.sendFile(path.join(__dirname, '../dist/index.html'));
   });
 }
