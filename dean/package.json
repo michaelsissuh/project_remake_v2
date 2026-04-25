@@ -9,6 +9,8 @@
     "dev:backend": "cd backend && node server.js",
     "dev:all": "npm run set-env && concurrently \"npm run dev:backend\" \"npm run dev\"",
     "build": "vite build",
+    "build:prod": "npm run build && npm run set-env",
+    "start:prod": "cd backend && node server.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },
