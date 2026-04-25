@@ -1,0 +1,26 @@
+{
+  "name": "dean-backend",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "set-admin-password": "node scripts/set_admin_password.js",
+    "create-db": "node scripts/create_remake_db.js"
+  },
+  "dependencies": {
+    "@huggingface/inference": "^4.13.5",
+    "bcryptjs": "^3.0.2",
+    "cohere-ai": "^7.20.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.22.2",
+    "openai": "^6.10.0",
+    "sib-api-v3-sdk": "^8.5.0"
+  }
+}
