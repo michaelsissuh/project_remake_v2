@@ -8,7 +8,7 @@ const statusStyles = {
   Pending: "bg-yellow-600",
   Approved: "bg-green-600",
   Declined: "bg-red-600",
-  Rescheduled: "bg-indigo-600",
+  Rescheduled: "bg-sky-600",
 };
 
 const VisitorDashboard = () => {
@@ -18,8 +18,7 @@ const VisitorDashboard = () => {
   const [bookings, setBookings] = useState([]);
   const [form, setForm] = useState({ venueId: "", date: "", time: "", purpose: "", document: null });
   const [availability, setAvailability] = useState(null);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -44,14 +43,12 @@ const VisitorDashboard = () => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     setAvailability(null);
-    setError("");
-    setMessage("");
+    setFeedback({ type: "", text: "" });
   };
 
   const handleFile = (e) => {
     setForm((prev) => ({ ...prev, document: e.target.files[0] }));
-    setError("");
-    setMessage("");
+    setFeedback({ type: "", text: "" });
   };
 
   const handleLogout = async () => {
@@ -69,11 +66,10 @@ const VisitorDashboard = () => {
   };
 
   const handleCheckAvailability = async () => {
-    setError("");
-    setMessage("");
+    setFeedback({ type: "", text: "" });
 
     if (!form.venueId || !form.date || !form.time) {
-      setError("Please select venue, date and time to check availability.");
+      setFeedback({ type: "error", text: "Please select venue, date and time to check availability." });
       return;
     }
 
@@ -82,19 +78,21 @@ const VisitorDashboard = () => {
         params: { venueId: form.venueId, date: form.date, time: form.time },
       });
       setAvailability(res.data.available);
-      setMessage(res.data.available ? "This slot is available." : "This slot is already booked.");
+      setFeedback({
+        type: res.data.available ? "success" : "error",
+        text: res.data.available ? "Slot available for booking." : "Slot already booked for this venue and time.",
+      });
     } catch (err) {
-      setError(err.response?.data?.message || "Could not check availability.");
+      setFeedback({ type: "error", text: err.response?.data?.message || "Could not check availability." });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setMessage("");
+    setFeedback({ type: "", text: "" });
 
     if (!form.venueId || !form.date || !form.time || !form.purpose || !form.document) {
-      setError("Please complete all booking fields and upload the formal letter.");
+      setFeedback({ type: "error", text: "Please complete all booking fields and upload the formal letter." });
       return;
     }
 
@@ -111,11 +109,11 @@ const VisitorDashboard = () => {
       });
 
       setBookings((prev) => [res.data, ...prev]);
-      setMessage("Booking request submitted successfully.");
+      setFeedback({ type: "success", text: "Booking request submitted successfully." });
       setForm({ venueId: "", date: "", time: "", purpose: "", document: null });
       setAvailability(null);
     } catch (err) {
-      setError(err.response?.data?.message || "Error submitting booking request.");
+      setFeedback({ type: "error", text: err.response?.data?.message || "Error submitting booking request." });
     }
   };
 
@@ -155,13 +153,24 @@ const VisitorDashboard = () => {
               </div>
             </div>
 
-            {error && <p className="mb-4 rounded-xl bg-red-600/20 px-4 py-3 text-red-200">{error}</p>}
-            {message && <p className="mb-4 rounded-xl bg-emerald-600/20 px-4 py-3 text-emerald-200">{message}</p>}
+            {feedback.text && (
+              <div
+                className={`mb-4 rounded-2xl border px-4 py-3 text-sm font-medium ${
+                  feedback.type === "error"
+                    ? "border-rose-500/40 bg-rose-200 text-black"
+                    : feedback.type === "success"
+                    ? "border-emerald-500/40 bg-emerald-200 text-black"
+                    : "border-sky-500/40 bg-sky-200 text-black"
+                }`}
+              >
+                {feedback.text}
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-medium text-slate-300">Name</label>
+                  <label className="block text-sm font-medium text-slate-100">Name</label>
                   <input
                     type="text"
                     value={user?.name || ""}
@@ -170,7 +179,7 @@ const VisitorDashboard = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-300">Email</label>
+                  <label className="block text-sm font-medium text-slate-100">Email</label>
                   <input
                     type="email"
                     value={user?.email || ""}
@@ -182,7 +191,7 @@ const VisitorDashboard = () => {
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-medium text-slate-300">Choose venue</label>
+                  <label className="block text-sm font-medium text-slate-100">Choose venue</label>
                   <select
                     name="venueId"
                     value={form.venueId}
@@ -199,7 +208,7 @@ const VisitorDashboard = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-300">Date</label>
+                  <label className="block text-sm font-medium text-slate-100">Date</label>
                   <input
                     type="date"
                     name="date"
@@ -213,7 +222,7 @@ const VisitorDashboard = () => {
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-medium text-slate-300">Time</label>
+                  <label className="block text-sm font-medium text-slate-100">Time</label>
                   <input
                     type="time"
                     name="time"
@@ -235,7 +244,7 @@ const VisitorDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300">Purpose</label>
+                <label className="block text-sm font-medium text-slate-100">Purpose</label>
                 <textarea
                   name="purpose"
                   value={form.purpose}
@@ -248,7 +257,7 @@ const VisitorDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300">Formal letter (PDF)</label>
+                <label className="block text-sm font-medium text-slate-100">Formal letter (PDF)</label>
                 <input
                   type="file"
                   accept="application/pdf"
@@ -257,12 +266,6 @@ const VisitorDashboard = () => {
                   required
                 />
               </div>
-
-              {availability !== null && (
-                <p className={`text-sm ${availability ? "text-emerald-300" : "text-rose-300"}`}>
-                  {availability ? "Slot available for booking." : "Slot already booked for this venue and time."}
-                </p>
-              )}
 
               <button
                 type="submit"
@@ -299,7 +302,7 @@ const VisitorDashboard = () => {
             </div>
             <button
               onClick={refreshBookings}
-              className="rounded-full bg-slate-800 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700 transition"
+              className="rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm transition hover:bg-rose-50"
             >
               Refresh
             </button>

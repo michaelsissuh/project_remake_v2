@@ -8,12 +8,13 @@ import React from "react";
 // - ...rest: any other button props (onClick, type, etc.)
 
 const VARIANT_CLASSES = {
-  primary: "bg-indigo-600 hover:bg-indigo-500 text-white",
-  secondary: "bg-gray-700 hover:bg-gray-600 text-white",
-  danger: "bg-red-600 hover:bg-red-500 text-white",
-  success: "bg-green-600 hover:bg-green-500 text-white",
-  warn: "bg-yellow-400 hover:bg-yellow-300 text-black",
-  ghost: "bg-transparent hover:bg-gray-700 text-white",
+  primary: "bg-red-700 hover:bg-red-800 text-white",
+  secondary: "bg-white hover:bg-rose-50 text-red-700 border border-red-200",
+  danger: "bg-red-700 hover:bg-red-800 text-white",
+  success: "bg-emerald-600 hover:bg-emerald-700 text-white",
+  warn: "bg-amber-600 hover:bg-amber-500 text-white",
+  info: "bg-sky-600 hover:bg-sky-700 text-white",
+  ghost: "bg-transparent hover:bg-rose-100 text-red-700",
 };
 
 const SIZE_CLASSES = {

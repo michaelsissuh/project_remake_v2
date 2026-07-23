@@ -8,7 +8,7 @@ const BackButton = ({ label = "Go back", className = "" }) => {
     <button
       type="button"
       onClick={() => navigate(-1)}
-      className={`inline-flex items-center gap-2 rounded-full bg-slate-800 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-red-200 ${className}`}
     >
       <i className="fas fa-arrow-left" />
       {label}

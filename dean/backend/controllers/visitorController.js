@@ -28,10 +28,7 @@ export const registerVisitor = async (req, res) => {
       return res.status(400).json({ message: "Email is not valid or does not exist" });
     }
 
-    const domainIsValid = await validateEmailDomain(email);
-    if (!domainIsValid) {
-      return res.status(400).json({ message: "Email is not valid or does not exist" });
-    }
+    // Removed domain validation - OTP verification or future email confirmation will validate email existence
 
     const [existing] = await pool.query("SELECT id FROM visitors WHERE email = ?", [email]);
     if (existing.length > 0) {
@@ -156,10 +153,9 @@ export const getMyVisitorBookings = async (req, res) => {
       [visitorId]
     );
 
-    const origin = `${req.protocol}://${req.get("host")}`;
     const bookings = rows.map((row) => ({
       ...row,
-      attachment_url: row.attachment_path ? `${origin}/uploads/${row.attachment_path}` : null,
+      attachment_url: row.attachment_path ? `/uploads/${row.attachment_path}` : null,
     }));
 
     res.json(bookings);
@@ -171,15 +167,20 @@ export const getMyVisitorBookings = async (req, res) => {
 
 export const getAllVisitorBookings = async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT vb.id, vb.date, vb.time, vb.purpose, vb.status, vb.admin_message, vb.attachment_path, v.name AS venue_name, vi.name AS visitor_name, vi.email AS visitor_email FROM visitor_bookings vb JOIN venues v ON vb.venue_id = v.id JOIN visitors vi ON vb.visitor_id = vi.id ORDER BY vb.date DESC, vb.time DESC`,
-      []
-    );
+    const { status } = req.query;
+    let sql = `SELECT vb.id, vb.date, vb.time, vb.purpose, vb.status, vb.admin_message, vb.attachment_path, v.name AS venue_name, vi.name AS visitor_name, vi.email AS visitor_email FROM visitor_bookings vb JOIN venues v ON vb.venue_id = v.id JOIN visitors vi ON vb.visitor_id = vi.id`;
+    const values = [];
+    if (status && status !== 'All') {
+      sql += ` WHERE vb.status = ?`;
+      values.push(status);
+    }
+    sql += ` ORDER BY vb.date DESC, vb.time DESC`;
 
-    const origin = `${req.protocol}://${req.get("host")}`;
+    const [rows] = await pool.query(sql, values);
+
     const bookings = rows.map((row) => ({
       ...row,
-      attachment_url: row.attachment_path ? `${origin}/uploads/${row.attachment_path}` : null,
+      attachment_url: row.attachment_path ? `/uploads/${row.attachment_path}` : null,
     }));
     res.json(bookings);
   } catch (err) {

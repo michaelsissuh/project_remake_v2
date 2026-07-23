@@ -11,6 +11,8 @@ const ManageVisitorBookings = () => {
   const navigate = useNavigate();
 
   const [bookings, setBookings] = useState([]);
+  const [filterStatus, setFilterStatus] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -19,21 +21,44 @@ const ManageVisitorBookings = () => {
   const [rescheduleTime, setRescheduleTime] = useState("");
   const [adminMessage, setAdminMessage] = useState("");
 
-  useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        const res = await api.get("/visitor/bookings/admin");
-        setBookings(Array.isArray(res.data) ? res.data : []);
-      } catch (err) {
-        console.error("Error loading booking requests", err);
-        setBookings([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchBookings = async () => {
+    setLoading(true);
+    try {
+      const qs = filterStatus && filterStatus !== 'All' ? `?status=${encodeURIComponent(filterStatus)}` : '';
+      const res = await api.get(`/visitor/bookings/admin${qs}`);
+      setBookings(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Error loading booking requests", err);
+      setBookings([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchBookings();
-  }, [user]);
+    const handler = () => fetchBookings();
+    window.addEventListener('notification:received', handler);
+    return () => window.removeEventListener('notification:received', handler);
+  }, [user, filterStatus]);
+
+  const filteredBookings = bookings.filter((booking) => {
+    const normalized = searchQuery.trim().toLowerCase();
+    if (!normalized) return true;
+
+    const candidateValues = [
+      booking.visitor_name,
+      booking.visitor_email,
+      booking.venue_name,
+      booking.purpose,
+      booking.status,
+      booking.admin_message,
+    ];
+
+    return candidateValues.some((value) =>
+      value?.toString().toLowerCase().includes(normalized)
+    );
+  });
 
   const openActionModal = (booking, action) => {
     setSelectedBooking(booking);
@@ -77,16 +102,16 @@ const ManageVisitorBookings = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
+    <div className="relative min-h-screen bg-[var(--page-bg)] text-[var(--text-main)] flex flex-col">
       <Sidebar role="admin" />
 
-      <header className="bg-gray-800 p-4 flex justify-between items-center z-20">
-        <h1 className="text-xl font-bold text-indigo-400 flex items-center gap-2">
+      <header className="border-b border-[var(--border-color)] bg-white/80 p-4 shadow-sm backdrop-blur-xl flex flex-wrap justify-between items-center gap-3 z-20">
+        <h1 className="text-xl font-bold text-[var(--accent)] flex items-center gap-2">
           <ClipboardList size={20} /> Visitor Booking Requests
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <NotificationBar placement="header" />
-          <span className="text-gray-300">Logged in as: {user?.username}</span>
+          <span className="text-[var(--text-muted)]">Logged in as: {user?.username}</span>
           <button
             onClick={() => {
               logout();
@@ -102,34 +127,53 @@ const ManageVisitorBookings = () => {
       <main className="page-main flex-1 app-container">
         <div className="card">
           <h2 className="text-lg font-semibold text-indigo-300 mb-4">Visitor Venue Booking Requests</h2>
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] mb-4">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by visitor, venue, purpose, status..."
+              className="w-full rounded-lg border border-[var(--border-color)] bg-white/90 px-3 py-2 text-[var(--text-main)]"
+            />
+            <div className="flex items-center gap-3">
+              <label className="text-sm text-[var(--text-muted)]">Filter:</label>
+              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="rounded-lg border border-[var(--border-color)] bg-white/90 px-3 py-2 text-[var(--text-main)]">
+                <option>All</option>
+                <option>Pending</option>
+                <option>Approved</option>
+                <option>Declined</option>
+                <option>Rescheduled</option>
+              </select>
+            </div>
+          </div>
           {loading ? (
-            <p className="text-gray-400">Loading bookings...</p>
-          ) : bookings.length === 0 ? (
-            <p className="text-gray-400">No visitor booking requests yet.</p>
+            <p className="text-[var(--text-muted)]">Loading bookings...</p>
+          ) : filteredBookings.length === 0 ? (
+            <p className="text-[var(--text-muted)]">No booking requests match your search.</p>
           ) : (
             <ul className="list-grid">
-              {bookings.map((booking) => (
-                <li key={booking.id} className="bg-gray-800 p-6 rounded-lg shadow flex flex-col gap-4">
+              {filteredBookings.map((booking) => (
+                <li key={booking.id} className="flex flex-col gap-4 rounded-2xl border border-[var(--border-color)] bg-white/90 p-6 shadow-sm">
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
-                      <p className="text-sm uppercase tracking-[0.2em] text-slate-400">{booking.venue_name}</p>
-                      <h3 className="text-xl font-semibold text-white">{booking.visitor_name} ({booking.visitor_email})</h3>
-                      <p className="text-slate-300 mt-2">{new Date(booking.date).toLocaleDateString("en-GB")} at {booking.time}</p>
+                      <p className="text-sm uppercase tracking-[0.2em] text-[var(--text-muted)]">{booking.venue_name}</p>
+                      <h3 className="text-xl font-semibold text-[var(--text-main)]">{booking.visitor_name} ({booking.visitor_email})</h3>
+                      <p className="mt-2 text-[var(--text-muted)]">{new Date(booking.date).toLocaleDateString("en-GB")} at {booking.time}</p>
                     </div>
                     <span className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold ${
-                      booking.status === "Pending"
-                        ? "bg-yellow-600"
-                        : booking.status === "Approved"
-                        ? "bg-green-600"
-                        : booking.status === "Rescheduled"
-                        ? "bg-indigo-600"
-                        : "bg-red-600"
+                      String(booking.status).trim().toLowerCase() === "pending"
+                        ? "bg-yellow-600 text-yellow-950"
+                        : String(booking.status).trim().toLowerCase() === "approved"
+                        ? "bg-green-600 text-white"
+                        : String(booking.status).trim().toLowerCase() === "rescheduled"
+                        ? "bg-sky-600 text-white"
+                        : "bg-red-400 text-white"
                     }`}>
                       {booking.status}
                     </span>
                   </div>
-                  <p className="text-slate-400">Purpose: {booking.purpose}</p>
-                  {booking.admin_message && <p className="text-slate-400">Admin note: {booking.admin_message}</p>}
+                  <p className="text-[var(--text-muted)]">Purpose: {booking.purpose}</p>
+                  {booking.admin_message && <p className="text-[var(--text-muted)]">Admin note: {booking.admin_message}</p>}
                   {booking.attachment_url && (
                     <div className="flex flex-wrap gap-3">
                       <a
@@ -143,13 +187,13 @@ const ManageVisitorBookings = () => {
                       <a
                         href={booking.attachment_url}
                         download
-                        className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+                        className="inline-flex items-center gap-2 rounded-full bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500 transition"
                       >
                         Download letter
                       </a>
                     </div>
                   )}
-                  <div className="flex flex-wrap gap-3 pt-3">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     <button
                       onClick={() => openActionModal(booking, "Approved")}
                       className="rounded-full bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-500 transition"
@@ -164,7 +208,7 @@ const ManageVisitorBookings = () => {
                     </button>
                     <button
                       onClick={() => openActionModal(booking, "Rescheduled")}
-                      className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+                      className="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 transition"
                     >
                       Reschedule
                     </button>
@@ -177,10 +221,10 @@ const ManageVisitorBookings = () => {
       </main>
 
       {modalOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-3xl bg-slate-950 p-6 shadow-xl">
-            <h3 className="text-xl font-semibold text-white mb-4">{modalAction} booking</h3>
-            <p className="text-slate-400 mb-4">Visitor: {selectedBooking?.visitor_name} ({selectedBooking?.visitor_email})</p>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[var(--border-color)] bg-white/95 p-6 shadow-2xl shadow-rose-100/60">
+            <h3 className="mb-4 text-xl font-semibold text-[var(--text-main)]">{modalAction} booking</h3>
+            <p className="mb-4 text-[var(--text-muted)]">Visitor: {selectedBooking?.visitor_name} ({selectedBooking?.visitor_email})</p>
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block text-sm text-slate-300">
                 New date
@@ -202,7 +246,7 @@ const ManageVisitorBookings = () => {
               </label>
             </div>
             <div className="mt-4">
-              <label className="block text-sm text-slate-300">Message to visitor</label>
+              <label className="block text-sm text-[var(--text-muted)]">Message to visitor</label>
               <textarea
                 value={adminMessage}
                 onChange={(e) => setAdminMessage(e.target.value)}
@@ -218,14 +262,14 @@ const ManageVisitorBookings = () => {
                   setModalOpen(false);
                   setSelectedBooking(null);
                 }}
-                className="rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800 transition"
+                className="rounded-full border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-main)] transition hover:bg-rose-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleAction}
-                className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+                      className="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 transition"
               >
                 {modalAction}
               </button>

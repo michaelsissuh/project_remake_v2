@@ -193,12 +193,18 @@ export const getMyHostelComplaints = async (req, res) => {
 
 export const getAllHostelComplaints = async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT hc.*, h.hostel_name AS hostelName
+    const { status } = req.query;
+    let sql = `SELECT hc.*, h.hostel_name AS hostelName
        FROM hostel_complaints hc
-       LEFT JOIN hostels h ON hc.hostel_id = h.id
-       ORDER BY hc.created_at DESC`
-    );
+       LEFT JOIN hostels h ON hc.hostel_id = h.id`;
+    const values = [];
+    if (status && status !== 'All') {
+      sql += ` WHERE hc.status = ?`;
+      values.push(status);
+    }
+    sql += ` ORDER BY hc.created_at DESC`;
+
+    const [rows] = await pool.query(sql, values);
     const normalized = rows.map((row) => ({
       ...row,
       attachment_url: row.attachment_path ? `/uploads/${row.attachment_path}` : null,

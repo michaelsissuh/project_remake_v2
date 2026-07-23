@@ -14,7 +14,7 @@ CREATE TABLE appointments (
   time VARCHAR(20) NOT NULL,
   reason TEXT,
   admin_message TEXT,
-  status ENUM('Pending','Approved','Declined') DEFAULT 'Pending',
+  status ENUM('Pending','Approved','Declined','Rescheduled') DEFAULT 'Pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -74,3 +74,51 @@ CREATE TABLE admin (
   password VARCHAR(255),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE visitors (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE venues (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  location VARCHAR(255) DEFAULT NULL,
+  capacity INT DEFAULT NULL,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE visitor_bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  visitor_id INT NOT NULL,
+  venue_id INT NOT NULL,
+  date DATE NOT NULL,
+  time VARCHAR(20) NOT NULL,
+  purpose TEXT NOT NULL,
+  attachment_path VARCHAR(255) DEFAULT NULL,
+  status ENUM('Pending','Approved','Declined','Rescheduled') DEFAULT 'Pending',
+  admin_message TEXT,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (visitor_id) REFERENCES visitors(id) ON DELETE CASCADE,
+  FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE CASCADE,
+  INDEX idx_booking_slot (venue_id, date, time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE email_otps (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  otp_hash VARCHAR(255) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  attempts INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_email (email),
+  INDEX idx_expires_at (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Insert default venues
+INSERT IGNORE INTO venues (name, location, capacity) VALUES
+  ('Trinity Hall', NULL, 500),
+  ('Senate Room', NULL, 150);

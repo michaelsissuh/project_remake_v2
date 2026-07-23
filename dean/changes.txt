@@ -1,0 +1,2 @@
+server top is local down in hosting 
+same for db.js

@@ -55,10 +55,10 @@ const Sidebar = ({ role = "student" }) => {
               <li key={it.key} className="w-full">
                 <button
                   onClick={() => navigate(it.to)}
-                  className="flex items-center gap-3 px-3 py-3 w-full hover:bg-gray-700 transition text-left"
+                  className="flex items-center gap-3 px-3 py-3 w-full hover:bg-rose-100 transition text-left"
                 >
-                  <span className="flex-shrink-0 text-indigo-300">{it.icon}</span>
-                  <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
+                  <span className="flex-shrink-0 text-red-700">{it.icon}</span>
+                  <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-full text-red-900">
                     {it.label}
                   </span>
                 </button>

@@ -62,13 +62,18 @@ export const getMyAppointments = async (req, res) => {
 // Admin: Get all appointments
 export const getAllAppointments = async (req, res) => {
   try {
-    const [rows] = await db.query(
-      `SELECT a.*, s.student_id AS studentIdentifier
+    const { status } = req.query;
+    let sql = `SELECT a.*, s.student_id AS studentIdentifier
        FROM appointments a
-       JOIN students s ON a.student_id = s.id
-       ORDER BY a.date DESC`
-    );
+       JOIN students s ON a.student_id = s.id`;
+    const values = [];
+    if (status && status !== 'All') {
+      sql += ` WHERE a.status = ?`;
+      values.push(status);
+    }
+    sql += ` ORDER BY a.date DESC`;
 
+    const [rows] = await db.query(sql, values);
     res.json(rows);
   } catch (err) {
     console.error("Error fetching all appointments:", err);

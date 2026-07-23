@@ -50,6 +50,7 @@ const ForgotPassword = () => {
         email,
         otp,
         newPassword,
+        confirmPassword,
       });
       setSuccess(true);
       setTimeout(() => navigate("/visitor/login"), 3000);

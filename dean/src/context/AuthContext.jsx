@@ -5,23 +5,43 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [chatMessages, setChatMessages] = useState([]);
 
   useEffect(() => {
+    let mounted = true;
+
     const fetchCurrentUser = async () => {
       try {
         const res = await api.get("/auth/me");
-        setUser(res.data);
+        if (mounted) {
+          setUser(res.data);
+        }
       } catch (err) {
-        setUser(null);
+        // 401 is expected when user is not authenticated
+        if (err.response?.status !== 401) {
+          console.error("Error fetching current user:", err);
+        }
+        if (mounted) {
+          setUser(null);
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchCurrentUser();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  // mock login (later will connect to backend with JWT cookies)
   const login = (role, data) => {
     setUser({ role, ...data });
+    setLoading(false);
   };
 
   const logout = async () => {
@@ -31,10 +51,12 @@ export const AuthProvider = ({ children }) => {
       console.warn("Logout request failed:", err);
     }
     setUser(null);
+    setChatMessages([]);
+    setLoading(false);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, chatMessages, setChatMessages }}>
       {children}
     </AuthContext.Provider>
   );

@@ -49,7 +49,8 @@ const ForgotPassword = () => {
       await api.post("/auth/student/reset-password", {
         email,
         otp,
-        newPassword
+        newPassword,
+        confirmPassword,
       });
       setSuccess(true);
       setTimeout(() => navigate("/student/login"), 3000);

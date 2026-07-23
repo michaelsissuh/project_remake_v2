@@ -3,15 +3,21 @@ import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
 const PrivateRoute = ({ children, role }) => {
-  const { user } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 text-gray-700">
+        Checking your session...
+      </div>
+    );
+  }
 
   if (!user) {
-    // not logged in
     return <Navigate to="/" replace />;
   }
 
   if (role && user.role !== role) {
-    // wrong role (student trying to access admin pages or vice versa)
     return <Navigate to="/" replace />;
   }
 

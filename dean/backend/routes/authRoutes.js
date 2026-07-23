@@ -8,7 +8,18 @@ import { loginHostel } from "../controllers/hostelController.js";
 import { registerVisitor, loginVisitor } from "../controllers/visitorController.js";
 import { isEmailFormatValid, validateEmailDomain } from "../utils/emailValidator.js";
 import { requestOTP, verifyOTP } from "../controllers/authController.js";
-import { verifyOTPForEmail, sendOTP } from "../utils/otpService.js";
+import { verifyOTPForEmail, sendOTP, getLatestOTP, deleteOTP } from "../utils/otpService.js";
+import {
+  clearStudentLoginLockout,
+  getStudentLockoutStatus,
+  recordStudentLoginFailure,
+} from "../utils/studentAuthLockout.js";
+import {
+  clearVisitorLoginLockout,
+  getVisitorLockoutStatus,
+  recordVisitorLoginFailure,
+} from "../utils/visitorAuthLockout.js";
+import { validatePasswordResetPayload } from "../utils/passwordReset.js";
 
 const router = express.Router();
 
@@ -80,9 +91,35 @@ router.post("/student/login", async (req, res) => {
     if (rows.length === 0) return res.status(400).json({ message: "Invalid credentials" });
 
     const student = rows[0];
-    const isMatch = await bcrypt.compare(password, student.password);
-    if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
+    const lockoutStatus = getStudentLockoutStatus(studentId);
+    if (lockoutStatus.locked) {
+      return res.status(403).json({
+        message: "This account is temporarily locked after several failed login attempts. Use the recovery flow to reset your password.",
+        requiresRecovery: true,
+        studentId,
+      });
+    }
 
+    const isMatch = await bcrypt.compare(password, student.password);
+    if (!isMatch) {
+      const nextStatus = recordStudentLoginFailure(studentId);
+      if (nextStatus.locked) {
+        return res.status(403).json({
+          message: "Account locked after 5 failed attempts. Enter the email linked to this account to receive an OTP and reset your password.",
+          requiresRecovery: true,
+          studentId,
+        });
+      }
+
+      const remainingAttempts = Math.max(0, 5 - nextStatus.attempts);
+      return res.status(400).json({
+        message: "Invalid credentials",
+        remainingAttempts,
+        warning: remainingAttempts <= 2 && remainingAttempts > 0 ? `Only ${remainingAttempts} attempt${remainingAttempts === 1 ? "" : "s"} left before your account is locked.` : null,
+      });
+    }
+
+    clearStudentLoginLockout(studentId);
     sendToken(res, student, "student");
     res.json({ message: "Login successful", studentId });
   } catch (err) {
@@ -93,51 +130,76 @@ router.post("/student/login", async (req, res) => {
 // Forgot Password - Request OTP
 router.post("/student/forgot-password", async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email, studentId } = req.body;
 
     if (!email) {
       return res.status(400).json({ message: "Email is required" });
     }
 
+    const trimmedEmail = email.trim();
+
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(trimmedEmail)) {
       return res.status(400).json({ message: "Invalid email format" });
     }
 
-    // Check if student exists with this email
-    const [rows] = await pool.query("SELECT id FROM students WHERE email = ?", [email]);
+    let query = "SELECT id, student_id FROM students WHERE email = ?";
+    let params = [trimmedEmail];
+
+    if (studentId) {
+      query += " AND student_id = ?";
+      params.push(studentId);
+    }
+
+    const [rows] = await pool.query(query, params);
     if (rows.length === 0) {
-      return res.status(404).json({ message: "No student found with this email" });
+      return res.status(404).json({ message: "No student found with this email for the provided student ID" });
     }
 
     // Send OTP to the email
-    await sendOTP(email);
+    await sendOTP(trimmedEmail);
 
     res.json({ message: "OTP sent to your email" });
   } catch (err) {
     console.error('Forgot password error:', err);
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ 
+      message: err.message || "Server error",
+      debug: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
   }
 });
 
 // Reset Password with OTP
 router.post("/student/reset-password", async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
+    const { email, otp, newPassword, confirmPassword, studentId } = req.body;
 
     if (!email || !otp || !newPassword) {
       return res.status(400).json({ message: "Email, OTP, and new password are required" });
     }
 
-    // Check if student exists with this email
-    const [rows] = await pool.query("SELECT id FROM students WHERE email = ?", [email]);
-    if (rows.length === 0) {
-      return res.status(404).json({ message: "No student found with this email" });
+    const validation = validatePasswordResetPayload({ newPassword, confirmPassword });
+    if (!validation.valid) {
+      return res.status(400).json({ message: validation.error });
     }
 
-    // Verify OTP
-    const isVerified = await verifyOTPForEmail(email, otp);
+    let query = "SELECT id, student_id FROM students WHERE email = ?";
+    let params = [email.trim()];
+
+    if (studentId) {
+      query += " AND student_id = ?";
+      params.push(studentId);
+    }
+
+    const [rows] = await pool.query(query, params);
+    if (rows.length === 0) {
+      return res.status(404).json({ message: "No student found with this email for the provided student ID" });
+    }
+
+    // Verify OTP without consuming it yet; the reset will clear it after success
+    const otpRecord = await getLatestOTP(email.trim());
+    const isVerified = await verifyOTPForEmail(email.trim(), otp, { deleteOnSuccess: false });
     if (!isVerified) {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
@@ -146,10 +208,20 @@ router.post("/student/reset-password", async (req, res) => {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     await pool.query("UPDATE students SET password = ? WHERE email = ?", [
       hashedPassword,
-      email,
+      email.trim(),
     ]);
 
-    res.json({ message: "Password reset successfully" });
+    if (otpRecord?.id) {
+      await deleteOTP(otpRecord.id, email.trim());
+    }
+
+    clearStudentLoginLockout(studentId || rows[0].student_id);
+
+    const [updatedRows] = await pool.query("SELECT * FROM students WHERE email = ?", [email.trim()]);
+    const student = updatedRows[0];
+    sendToken(res, student, "student");
+
+    res.json({ message: "Password reset successfully", studentId: student.student_id });
   } catch (err) {
     console.error('Reset password error:', err);
     res.status(500).json({ message: "Server error", error: err.message });
@@ -165,44 +237,61 @@ router.post("/visitor/forgot-password", async (req, res) => {
       return res.status(400).json({ message: "Email is required" });
     }
 
+    const normalizedEmail = String(email).trim().toLowerCase();
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(normalizedEmail)) {
       return res.status(400).json({ message: "Invalid email format" });
     }
 
-    const [rows] = await pool.query("SELECT id FROM visitors WHERE email = ?", [email]);
+    const [rows] = await pool.query("SELECT id FROM visitors WHERE LOWER(email) = ?", [normalizedEmail]);
     if (rows.length === 0) {
       return res.status(404).json({ message: "No visitor found with this email" });
     }
 
-    await sendOTP(email);
+    await sendOTP(normalizedEmail);
     res.json({ message: "OTP sent to your email" });
   } catch (err) {
     console.error('Visitor forgot password error:', err);
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ 
+      message: err.message || "Server error",
+      debug: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
   }
 });
 
 router.post("/visitor/reset-password", async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
+    const { email, otp, newPassword, confirmPassword } = req.body;
 
     if (!email || !otp || !newPassword) {
       return res.status(400).json({ message: "Email, OTP, and new password are required" });
     }
 
-    const [rows] = await pool.query("SELECT id FROM visitors WHERE email = ?", [email]);
+    const validation = validatePasswordResetPayload({ newPassword, confirmPassword });
+    if (!validation.valid) {
+      return res.status(400).json({ message: validation.error });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    const [rows] = await pool.query("SELECT id FROM visitors WHERE LOWER(email) = ?", [normalizedEmail]);
     if (rows.length === 0) {
       return res.status(404).json({ message: "No visitor found with this email" });
     }
 
-    const isVerified = await verifyOTPForEmail(email, otp);
+    const otpRecord = await getLatestOTP(normalizedEmail);
+    const isVerified = await verifyOTPForEmail(normalizedEmail, otp, { deleteOnSuccess: false });
     if (!isVerified) {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    await pool.query("UPDATE visitors SET password = ? WHERE email = ?", [hashedPassword, email]);
+    await pool.query("UPDATE visitors SET password = ? WHERE LOWER(email) = ?", [hashedPassword, normalizedEmail]);
+    if (otpRecord?.id) {
+      await deleteOTP(otpRecord.id, normalizedEmail);
+    }
+    clearVisitorLoginLockout(normalizedEmail);
 
     res.json({ message: "Password reset successfully" });
   } catch (err) {
@@ -236,7 +325,66 @@ router.post("/hostel/login", loginHostel);
 
 // ---------- VISITOR AUTH ----------
 router.post("/visitor/signup", registerVisitor);
-router.post("/visitor/login", loginVisitor);
+router.post("/visitor/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
+    const trimmedEmail = String(email).trim().toLowerCase();
+    const lockoutStatus = getVisitorLockoutStatus(trimmedEmail);
+    if (lockoutStatus.locked) {
+      return res.status(403).json({
+        message: "This account is temporarily locked after several failed login attempts. Enter your the email associated with this account to receive an OTP and unlock it.",
+        requiresRecovery: true,
+        email: trimmedEmail,
+      });
+    }
+
+    const [rows] = await pool.query("SELECT * FROM visitors WHERE email = ?", [trimmedEmail]);
+    if (rows.length === 0) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+
+    const visitor = rows[0];
+    const isMatch = await bcrypt.compare(password, visitor.password);
+    if (!isMatch) {
+      const nextStatus = recordVisitorLoginFailure(trimmedEmail);
+      if (nextStatus.locked) {
+        return res.status(403).json({
+          message: "Account locked after 5 failed attempts. Enter the email linked to this account to receive an OTP and reset your password.",
+          requiresRecovery: true,
+          email: trimmedEmail,
+        });
+      }
+
+      const remainingAttempts = Math.max(0, 5 - nextStatus.attempts);
+      return res.status(400).json({
+        message: "Invalid credentials",
+        remainingAttempts,
+        warning: remainingAttempts <= 2 && remainingAttempts > 0 ? `Only ${remainingAttempts} attempt${remainingAttempts === 1 ? "" : "s"} left before your account is locked.` : null,
+      });
+    }
+
+    clearVisitorLoginLockout(trimmedEmail);
+    const token = jwt.sign({ id: visitor.id, role: "visitor" }, process.env.JWT_SECRET, {
+      expiresIn: "1d",
+    });
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
+    res.json({ message: "Login successful", visitor: { id: visitor.id, name: visitor.name, email: visitor.email } });
+  } catch (err) {
+    console.error("Visitor login error:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+});
 
 // ---------- OTP AUTH ----------
 router.post("/request-otp", requestOTP);

@@ -49,13 +49,18 @@ export const getMyComplaints = async (req, res) => {
 // Admin: Get all complaints
 export const getAllComplaints = async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT c.*, s.student_id AS studentIdentifier
+    const { status } = req.query;
+    let sql = `SELECT c.*, s.student_id AS studentIdentifier
        FROM complaints c
-       LEFT JOIN students s ON c.student_id = s.id
-       ORDER BY c.created_at DESC`
-    );
+       LEFT JOIN students s ON c.student_id = s.id`;
+    const values = [];
+    if (status && status !== 'All') {
+      sql += ` WHERE c.status = ?`;
+      values.push(status);
+    }
+    sql += ` ORDER BY c.created_at DESC`;
 
+    const [rows] = await pool.query(sql, values);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ message: "Error fetching complaints", error: err.message });

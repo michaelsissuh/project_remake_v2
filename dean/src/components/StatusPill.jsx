@@ -8,13 +8,21 @@ const StatusPill = ({ status = "", className = "" }) => {
   const base =
     "inline-flex items-center justify-center px-4 py-1.5 rounded-full text-sm md:text-base font-semibold text-white shadow transition-colors duration-150 ease-in-out";
 
-  // Use gradients for nicer color appearance (Tailwind arbitrary utilities allowed in this project)
+  // Normalize the status string so case / spacing mismatches don't cause the wrong color.
+  const normalizedStatus = String(status || "").trim().toLowerCase();
+
   const colorClass =
-    status === "Pending"
-      ? "bg-gradient-to-r from-yellow-600 to-yellow-500"
-      : status === "Resolved"
-      ? "bg-gradient-to-r from-green-600 to-green-500"
-      : "bg-gradient-to-r from-red-600 to-red-500";
+    normalizedStatus === "pending" ||
+    normalizedStatus === "in progress" ||
+    normalizedStatus === "in-progress"
+      ? "bg-gradient-to-r from-yellow-400 to-yellow-300 text-yellow-950"
+      : normalizedStatus === "approved" || normalizedStatus === "resolved"
+      ? "bg-gradient-to-r from-green-600 to-green-500 text-white"
+      : normalizedStatus === "rescheduled"
+      ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white"
+      : normalizedStatus === "declined" || normalizedStatus === "dismissed"
+      ? "bg-gradient-to-r from-red-600 to-red-500 text-white"
+      : "bg-gradient-to-r from-red-400 to-red-300 text-white";
 
   // Ensure the pill has a minimum width so short values (or icons) still look like a pill
   const minWidthClass = "min-w-[90px] text-center";

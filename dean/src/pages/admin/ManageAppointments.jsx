@@ -5,12 +5,15 @@ import { AuthContext } from "../../context/AuthContext";
 import api from "../../api/axios";
 import Sidebar from "../../components/Sidebar";
 import NotificationBar from "../../components/NotificationBar";
+import StatusPill from "../../components/StatusPill";
 
 const ManageAppointments = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const [appointments, setAppointments] = useState([]);
+  const [filterStatus, setFilterStatus] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   // Modal / reschedule state
   const [modalOpen, setModalOpen] = useState(false);
@@ -21,24 +24,46 @@ const ManageAppointments = () => {
   const [adminMessage, setAdminMessage] = useState("");
 
   // Fetch all appointments (admin side)
+  const fetchAppointments = async () => {
+    setLoading(true);
+    try {
+      const qs = filterStatus && filterStatus !== 'All' ? `?status=${encodeURIComponent(filterStatus)}` : '';
+      const res = await api.get(`/appointments/admin${qs}`);
+
+      setAppointments(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Error fetching appointments:", err);
+      setAppointments([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchAppointments = async () => {
-      try {
-        const res = await api.get("/appointments/admin");
-
-        console.log("Fetched appointments:", res.data);
-
-        setAppointments(Array.isArray(res.data) ? res.data : []);
-      } catch (err) {
-        console.error("Error fetching appointments:", err);
-        setAppointments([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchAppointments();
-  }, [user]);
+
+    const handler = () => fetchAppointments();
+    window.addEventListener('notification:received', handler);
+    return () => window.removeEventListener('notification:received', handler);
+  }, [user, filterStatus]);
+
+  const filteredAppointments = appointments.filter((appt) => {
+    const normalized = searchQuery.trim().toLowerCase();
+    if (!normalized) return true;
+
+    const candidateValues = [
+      appt.studentIdentifier,
+      appt.student_id,
+      appt.reason,
+      appt.status,
+      appt.date,
+      appt.time,
+    ];
+
+    return candidateValues.some((value) =>
+      value?.toString().toLowerCase().includes(normalized)
+    );
+  });
 
   // Open modal to approve/decline with optional reschedule and message
   const openActionModal = (appt, action) => {
@@ -86,17 +111,17 @@ const ManageAppointments = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-white flex flex-col">
+    <div className="relative min-h-screen bg-[var(--page-bg)] text-[var(--text-main)] flex flex-col">
       <Sidebar role="admin" />
 
       {/* Header */}
-      <header className="bg-gray-800 p-4 flex justify-between items-center z-20">
-        <h1 className="text-xl font-bold text-indigo-400 flex items-center gap-2">
+      <header className="border-b border-[var(--border-color)] bg-white/80 p-4 shadow-sm backdrop-blur-xl flex flex-wrap justify-between items-center gap-3 z-20">
+        <h1 className="text-xl font-bold text-[var(--accent)] flex items-center gap-2">
           <ClipboardList size={20} /> Manage Appointments
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <NotificationBar placement="header" />
-          <span className="text-gray-300">Logged in as: {user?.username}</span>
+          <span className="text-[var(--text-muted)]">Logged in as: {user?.username}</span>
           <button
             onClick={() => {
               logout();
@@ -113,87 +138,99 @@ const ManageAppointments = () => {
   <main className="page-main flex-1 app-container">
         <div className="card">
           <h2 className="text-lg font-semibold text-indigo-300 mb-4">Student Appointment Requests</h2>
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] mb-4">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by student, reason, date, time, status..."
+              className="w-full rounded-lg border border-[var(--border-color)] bg-white/90 px-3 py-2 text-[var(--text-main)]"
+            />
+            <div className="flex items-center gap-3">
+              <label className="text-sm text-[var(--text-muted)]">Filter:</label>
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="rounded-lg border border-[var(--border-color)] bg-white/90 px-3 py-2 text-[var(--text-main)]"
+              >
+                <option>All</option>
+                <option>Pending</option>
+                <option>Approved</option>
+                <option>Declined</option>
+                <option>Rescheduled</option>
+              </select>
+            </div>
+          </div>
 
           {loading ? (
-            <p className="text-gray-400">Loading appointments...</p>
-          ) : Array.isArray(appointments) && appointments.length > 0 ? (
-            <ul className="list-grid">
-              {appointments.map((appt) => (
-                <li key={appt.id} className="bg-gray-800 p-6 rounded-lg shadow flex flex-col md:flex-row md:justify-between md:items-center">
-                <div>
-                  <p className="font-semibold text-white">
-                    Student: {appt.studentIdentifier || appt.student_id}
-                  </p>
-                  <p className="text-gray-300">
-                    {/* {appt.date} @ {appt.time} */}
-                    {new Date(appt.date).toLocaleDateString("en-GB")} @ {appt.time}
-                  </p>
-                  <p className="text-gray-400 italic">Reason: {appt.reason}</p>
-                </div>
-                <div className="flex gap-3 mt-4 md:mt-0 items-center">
-                  <span
-                    className={`inline-flex items-center justify-center px-4 py-2 rounded-full text-sm md:text-base ${
-                      appt.status === "Pending"
-                        ? "bg-yellow-600"
-                        : appt.status === "Approved"
-                        ? "bg-green-600"
-                        : appt.status === "Rescheduled"
-                        ? "bg-indigo-600"
-                        : "bg-red-600"
-                    }`}
-                  >
-                    {appt.status}
-                  </span>
-                  {appt.status === "Pending" && (
-                    <>
-                      <button
-                        onClick={() => openActionModal(appt, "Approved")}
-                        className="flex items-center gap-2 bg-green-600 px-4 py-2 rounded-full hover:bg-green-500 transition shadow-md hover:shadow-lg"
-                      >
-                        <CheckCircle size={18} /> Approve
-                      </button>
-                      <button
-                        onClick={() => openActionModal(appt, "Declined")}
-                        className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded-full hover:bg-red-500 transition shadow-md hover:shadow-lg"
-                      >
-                        <XCircle size={18} /> Decline
-                      </button>
-                      <button
-                        onClick={() => openActionModal(appt, "Rescheduled")}
-                        className="flex items-center gap-2 bg-indigo-600 px-4 py-2 rounded-full hover:bg-indigo-500 transition shadow-md hover:shadow-lg"
-                      >
-                        <Calendar size={18} /> Reschedule
-                      </button>
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+            <p className="text-[var(--text-muted)]">Loading appointments...</p>
+          ) : Array.isArray(filteredAppointments) && filteredAppointments.length > 0 ? (
+            <ul className="list-grid sm:grid-cols-2 xl:grid-cols-3">
+              {filteredAppointments.map((appt) => (
+                <li key={appt.id} className="flex min-h-[220px] flex-col justify-between gap-4 rounded-2xl border border-[var(--border-color)] bg-white/90 p-6 shadow-sm">
+                  <div className="space-y-2">
+                    <p className="font-semibold text-[var(--text-main)]">
+                      Student: {appt.studentIdentifier || appt.student_id}
+                    </p>
+                    <p className="text-[var(--text-muted)]">
+                      {new Date(appt.date).toLocaleDateString("en-GB")} @ {appt.time}
+                    </p>
+                    <p className="mt-3 text-[var(--text-muted)] italic">Reason: {appt.reason}</p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+                    <StatusPill status={appt.status} />
+                    {appt.status === "Pending" && (
+                      <div className="flex flex-wrap gap-2 justify-start sm:justify-end">
+                        <button
+                          onClick={() => openActionModal(appt, "Approved")}
+                          className="flex items-center gap-2 bg-green-600 px-4 py-2 rounded-full hover:bg-green-500 transition shadow-md hover:shadow-lg"
+                        >
+                          <CheckCircle size={18} /> Approve
+                        </button>
+                        <button
+                          onClick={() => openActionModal(appt, "Declined")}
+                          className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded-full hover:bg-red-500 transition shadow-md hover:shadow-lg"
+                        >
+                          <XCircle size={18} /> Decline
+                        </button>
+                        <button
+                          onClick={() => openActionModal(appt, "Rescheduled")}
+                          className="flex items-center gap-2 bg-sky-600 px-4 py-2 rounded-full hover:bg-sky-500 transition shadow-md hover:shadow-lg"
+                        >
+                          <Calendar size={18} /> Reschedule
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : appointments.length > 0 ? (
+            <p className="text-[var(--text-muted)]">No appointment requests match your search.</p>
           ) : (
-            <p className="text-gray-400">No appointment requests yet.</p>
+            <p className="text-[var(--text-muted)]">No appointment requests yet.</p>
           )}
         </div>
       </main>
         {/* Modal for reschedule / message */}
         {modalOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-slate-950 text-white rounded-3xl w-full max-w-lg p-6 shadow-xl shadow-black/30">
-              <h3 className="text-lg font-semibold mb-2">{modalAction} appointment</h3>
-              <p className="text-sm text-slate-300 mb-4">Student: {selectedAppt?.studentIdentifier || selectedAppt?.student_id}</p>
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4">
+            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[var(--border-color)] bg-white/95 p-6 text-[var(--text-main)] shadow-2xl shadow-rose-100/60">
+              <h3 className="mb-2 text-lg font-semibold">{modalAction} appointment</h3>
+              <p className="mb-4 text-sm text-[var(--text-muted)]">Student: {selectedAppt?.studentIdentifier || selectedAppt?.student_id}</p>
 
-              <label className="block text-sm text-slate-300">New date (optional)</label>
-              <input type="date" className="w-full p-2 mb-3 rounded-2xl border border-slate-700 bg-slate-900 text-white" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} />
+              <label className="mb-2 block text-sm text-[var(--text-muted)]">New date (optional)</label>
+              <input type="date" className="mb-3 w-full rounded-2xl border border-[var(--border-color)] bg-white p-3 text-[var(--text-main)]" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} />
 
-              <label className="block text-sm text-slate-300">New time (optional)</label>
-              <input type="text" placeholder="e.g. 14:00" className="w-full p-2 mb-3 rounded-2xl border border-slate-700 bg-slate-900 text-white" value={rescheduleTime} onChange={(e) => setRescheduleTime(e.target.value)} />
+              <label className="mb-2 block text-sm text-[var(--text-muted)]">New time (optional)</label>
+              <input type="text" placeholder="e.g. 14:00" className="mb-3 w-full rounded-2xl border border-[var(--border-color)] bg-white p-3 text-[var(--text-main)]" value={rescheduleTime} onChange={(e) => setRescheduleTime(e.target.value)} />
 
-              <label className="block text-sm text-slate-300">Message to student (optional)</label>
-              <textarea className="w-full p-2 mb-4 rounded-2xl border border-slate-700 bg-slate-900 text-white" rows={4} value={adminMessage} onChange={(e) => setAdminMessage(e.target.value)} />
+              <label className="mb-2 block text-sm text-[var(--text-muted)]">Message to student (optional)</label>
+              <textarea className="mb-4 w-full rounded-2xl border border-[var(--border-color)] bg-white p-3 text-[var(--text-main)]" rows={4} value={adminMessage} onChange={(e) => setAdminMessage(e.target.value)} />
 
-              <div className="flex justify-end gap-3">
-                <button className="px-4 py-2 text-slate-300 hover:text-white transition" onClick={() => { setModalOpen(false); setSelectedAppt(null); }}>Cancel</button>
-                <button className="bg-indigo-600 text-white px-4 py-2 rounded-full hover:bg-indigo-500 transition" onClick={handleAction}>{modalAction}</button>
+              <div className="flex flex-wrap justify-end gap-3">
+                <button className="px-4 py-2 text-[var(--text-muted)] transition hover:text-[var(--accent)]" onClick={() => { setModalOpen(false); setSelectedAppt(null); }}>Cancel</button>
+                <button className="rounded-full bg-sky-600 px-4 py-2 text-white transition hover:bg-sky-500" onClick={handleAction}>{modalAction}</button>
               </div>
             </div>
           </div>

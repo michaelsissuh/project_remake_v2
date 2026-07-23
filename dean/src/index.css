@@ -2,6 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --page-bg: linear-gradient(135deg, #fffdfd 0%, #fff6f6 35%, #ffeaea 70%, #ffdcdc 100%);
+  --panel-bg: rgba(255, 255, 255, 0.95);
+  --panel-strong: #ffffff;
+  --panel-muted: #fff7f7;
+  --border-color: rgba(166, 32, 46, 0.22);
+  --text-main: #2d1212;
+  --text-muted: #774444;
+  --accent: #b71c2d;
+  --accent-strong: #8b0e1a;
+  --accent-soft: #ffe7e7;
+  --shadow: 0 18px 45px rgba(136, 17, 31, 0.15);
+}
+
+body {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text-main);
+  position: relative;
+  overflow-x: hidden;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: auto;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(65px);
+  opacity: 0.55;
+}
+
+body::before {
+  width: 22rem;
+  height: 22rem;
+  top: -3rem;
+  left: -4rem;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 211, 211, 0.35) 55%, transparent 80%);
+}
+
+body::after {
+  width: 24rem;
+  height: 24rem;
+  right: -5rem;
+  bottom: -2rem;
+  background: radial-gradient(circle, rgba(255, 200, 200, 0.7), rgba(215, 38, 61, 0.25) 45%, transparent 75%);
+}
+
+#root {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
 /* When the left sidebar expands on hover we push the page content to the right so it doesn't get covered.
 	 - collapsed sidebar width: 3rem (w-12)
 	 - expanded sidebar width: 14rem (w-56)
@@ -21,7 +81,12 @@
 
 	/* Card style for forms and list containers */
 	.card {
-		@apply bg-gray-900 border border-slate-800 p-6 rounded-3xl shadow-xl shadow-black/20 mb-6;
+		@apply p-6 rounded-3xl mb-6;
+		background: var(--panel-bg);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border: 1px solid var(--border-color);
+		box-shadow: var(--shadow);
 	}
 
 	/* Form within a card with nicer spacing */
@@ -38,6 +103,144 @@
 	.status-badge {
 		@apply inline-flex items-center justify-center px-4 py-2 rounded-full text-sm md:text-base;
 	}
+}
+
+/* Base overrides for the site-wide theme */
+header,
+.sidebar > div,
+nav,
+main,
+form,
+input,
+textarea,
+select,
+button,
+.card,
+.rounded-2xl,
+.rounded-3xl {
+	position: relative;
+}
+
+header,
+.sidebar > div,
+.card,
+.rounded-2xl,
+.rounded-3xl {
+	box-shadow: var(--shadow);
+}
+
+header {
+	background: rgba(255, 255, 255, 0.8) !important;
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar > div {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 242, 242, 0.95)) !important;
+	border-right: 1px solid var(--border-color);
+}
+
+.bg-slate-950,
+.bg-slate-900,
+.bg-gray-900,
+.bg-gray-800,
+.bg-gray-700,
+.bg-gray-600,
+.bg-gray-500 {
+	background: var(--panel-bg) !important;
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	color: var(--text-main) !important;
+}
+
+.bg-indigo-600,
+.bg-indigo-500,
+.bg-indigo-700,
+.bg-blue-600,
+.bg-blue-500,
+.bg-blue-700,
+.bg-yellow-600,
+.bg-yellow-500 {
+	background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
+	color: #fff !important;
+}
+
+.bg-red-600,
+.bg-red-500,
+.bg-red-700 {
+	background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+	color: #fff !important;
+}
+
+.bg-green-600,
+.bg-green-500,
+.bg-green-700 {
+	background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+	color: #fff !important;
+}
+
+.bg-indigo-300,
+.bg-indigo-400,
+.text-indigo-300,
+.text-indigo-400,
+.text-indigo-500,
+.text-blue-300,
+.text-blue-400,
+.text-blue-500,
+.text-green-300,
+.text-yellow-300,
+.text-pink-300,
+.text-red-400 {
+	color: var(--accent) !important;
+}
+
+.text-white,
+.text-slate-100,
+.text-slate-200 {
+	color: var(--text-main) !important;
+}
+
+.text-slate-300,
+.text-slate-400,
+.text-gray-300,
+.text-gray-400,
+.text-gray-500 {
+	color: var(--text-muted) !important;
+}
+
+.border-slate-800,
+.border-slate-900,
+.border-gray-700,
+.border-gray-800,
+.border-gray-900,
+.border-indigo-500 {
+	border-color: var(--border-color) !important;
+}
+
+input,
+textarea,
+select {
+	background-color: rgba(255, 255, 255, 0.92) !important;
+	color: var(--text-main) !important;
+	border: 1px solid rgba(220, 38, 38, 0.2) !important;
+	box-shadow: inset 0 1px 2px rgba(220, 38, 38, 0.04);
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: var(--text-muted) !important;
+}
+
+button,
+[role="button"],
+a {
+	transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+button:hover,
+[role="button"]:hover {
+	transform: translateY(-1px);
 }
 
 /* when the sidebar (sibling) is hovered or focused-within, increase left padding */
